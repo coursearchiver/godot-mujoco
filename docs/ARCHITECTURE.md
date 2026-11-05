@@ -21,6 +21,8 @@ Open `demo/project.godot`. Commit `2ace2b7` started `UnitreeG1Walk.tscn`. The cu
 
 ## Robotics runtime
 
+The **G1 Multiplayer** menu entry loads a separate EOS lobby and a match that inherits the offline G1 Walk Lab. The host owns the native simulation and policy. Clients render interpolated poses and retain a checkpoint for promotion. See [Multiplayer](MULTIPLAYER.md#g1-windows-slice).
+
 ```mermaid
 flowchart LR
     Input["Keyboard or waypoint behavior"] --> Cmd["Desired velocity"]

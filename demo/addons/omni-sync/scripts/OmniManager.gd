@@ -10,6 +10,7 @@ signal lobby_updated(data: Dictionary)
 signal matchmaking_status_changed(status_text: String)
 signal match_found()
 signal match_started()
+signal host_unavailable()
 signal host_migrated(new_host_puid: String, is_local_host: bool)
 signal match_ended(reason: String)
 
@@ -28,10 +29,15 @@ var CLIENT_SECRET := EOSCredentials.CLIENT_SECRET
 var ENCRYPTION_KEY := EOSCredentials.ENCRYPTION_KEY
 
 const BUCKET_ID := "QUICKMATCH"
+const G1_BUCKET_PREFIX := "G1WALK-V1-"
 const SOCKET_NAME := "P2PSOCKET"
 
 # Change this if you need more players ;3
 const MAX_PLAYERS := 4
+
+var match_bucket := BUCKET_ID
+var match_capacity := MAX_PLAYERS
+var waiting_for_eos_promotion := false
 
 var local_puid: String = ""
 var current_lobby: HLobby = null
@@ -156,7 +162,7 @@ func _process(_delta: float) -> void:
 		_last_ping_time = now
 		_ping_host.rpc_id(1, now)
 
-	if not is_migrating_host and _last_pong_time > 0 and (now - _last_pong_time) >= HOST_TIMEOUT_MS:
+	if not is_migrating_host and not waiting_for_eos_promotion and _last_pong_time > 0 and (now - _last_pong_time) >= HOST_TIMEOUT_MS:
 		_log("Host unresponsive (%d ms). Migrating host..." % (now - _last_pong_time), DEBUG.INFO)
 		_set_status("Host connection lost. Migrating host...")
 		_handle_host_loss()
@@ -221,12 +227,14 @@ func _on_eos_login_status_changed(data: Dictionary) -> void:
 # ==============================================================================
 # 2. AUTOMATIC QUICK MATCHMAKING
 # ==============================================================================
-func search_for_match() -> void:
+func search_for_match(bucket: String = BUCKET_ID, capacity: int = MAX_PLAYERS) -> void:
 	if not is_logged_in or is_searching:
 		return
 	is_searching = true
+	match_bucket = bucket
+	match_capacity = capacity
 	_set_status("Searching for an open match...")
-	_log("Searching for open lobbies in bucket: " + BUCKET_ID, DEBUG.INFO)
+	_log("Searching for open lobbies in bucket: " + match_bucket, DEBUG.INFO)
 
 	if current_lobby != null:
 		if current_lobby.is_owner():
@@ -237,7 +245,7 @@ func search_for_match() -> void:
 
 	await get_tree().create_timer(randf_range(0.15, 0.55)).timeout
 
-	var lobbies: Array = await HLobbies.search_by_bucket_id_async(BUCKET_ID)
+	var lobbies: Array = await HLobbies.search_by_bucket_id_async(match_bucket)
 	if lobbies == null:
 		_report_error("Matchmaking", "Search failed. Check network connection.")
 		is_searching = false
@@ -250,7 +258,7 @@ func search_for_match() -> void:
 		if not local_puid.is_empty() and lobby.owner_product_user_id == local_puid:
 			_log("Skipping own lobby", DEBUG.INFO)
 			continue
-		if lobby.available_slots > 0 or lobby.members.size() < MAX_PLAYERS:
+		if lobby.available_slots > 0 and lobby.members.size() < match_capacity:
 			joinable_lobbies.append(lobby)
 
 	if not joinable_lobbies.is_empty():
@@ -276,8 +284,8 @@ func search_for_match() -> void:
 	_log("No lobbies found. Creating a new one...", DEBUG.INFO)
 	
 	var create_opts := EOS.Lobby.CreateLobbyOptions.new()
-	create_opts.bucket_id = BUCKET_ID
-	create_opts.max_lobby_members = MAX_PLAYERS
+	create_opts.bucket_id = match_bucket
+	create_opts.max_lobby_members = match_capacity
 	create_opts.permission_level = EOS.Lobby.LobbyPermissionLevel.PublicAdvertised
 	create_opts.allow_invites = true
 	create_opts.enable_join_by_id = true
@@ -406,7 +414,9 @@ func _on_eos_lobby_member_status_received(data: Dictionary) -> void:
 
 	if current_status == 4: # Promoted
 		current_lobby.owner_product_user_id = target_user_id
-		if not is_migrating_host:
+		var departing_g1_host := match_bucket.begins_with(G1_BUCKET_PREFIX) and (
+			multiplayer.has_multiplayer_peer() and multiplayer.is_server() and target_user_id != local_puid)
+		if not is_migrating_host and not departing_g1_host:
 			_log("Lobby ownership transferred by backend to: " + target_user_id, DEBUG.INFO)
 			_execute_instant_host_migration(target_user_id)
 
@@ -426,6 +436,12 @@ func _on_godot_server_disconnected() -> void:
 
 
 func _handle_host_loss() -> void:
+	if match_bucket.begins_with(G1_BUCKET_PREFIX) and current_lobby != null:
+		# G1 waits for the EOS promotion callback instead of inventing an owner.
+		if not waiting_for_eos_promotion:
+			waiting_for_eos_promotion = true
+			host_unavailable.emit()
+		return
 	if is_migrating_host:
 		return
 	if current_lobby == null:
@@ -456,6 +472,7 @@ func _execute_instant_host_migration(new_host_puid: String) -> void:
 	if is_migrating_host:
 		return
 	is_migrating_host = true
+	waiting_for_eos_promotion = false
 	_set_status("Migrating Host...")
 
 	if multiplayer.has_multiplayer_peer():
@@ -485,6 +502,7 @@ func _execute_instant_host_migration(new_host_puid: String) -> void:
 
 
 func leave_match(reason: String = "Left match.") -> void:
+	waiting_for_eos_promotion = false
 	_log("Leaving match. Reason: " + reason, DEBUG.INFO)
 	is_searching = false
 	is_migrating_host = false

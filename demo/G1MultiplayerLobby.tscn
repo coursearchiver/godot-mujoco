@@ -1,0 +1,27 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/g1_multiplayer_lobby.gd" id="1"]
+
+[node name="G1MultiplayerLobby" type="CenterContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Options" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(400, 0)
+
+[node name="Title" type="Label" parent="Options"]
+theme_override_font_sizes/font_size = 28
+text = "UNITREE G1 MULTIPLAYER"
+
+[node name="Status" type="Label" parent="Options"]
+autowrap_mode = 2
+
+[node name="RelayMode" type="OptionButton" parent="Options"]
+
+[node name="Play" type="Button" parent="Options"]
+text = "Find or host a G1 match"
+
+[node name="Back" type="Button" parent="Options"]
+text = "Back to 2D lobby"

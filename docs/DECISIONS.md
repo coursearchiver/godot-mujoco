@@ -12,3 +12,7 @@ This log records decisions supported by the repository and proposals for later r
 | ADR-006 | Proposed | Keep optional provider inference outside the real-time motor loop. Use typed goals and a scripted fallback before choosing model vendors. | Tighter end-to-end VLA control may be useful later. It increases coupling to observation, timing and safety constraints. |
 
 See [Progress](PROGRESS.md) for implementation evidence and next milestones.
+
+### ADR-007 — G1 Windows transport and handoff
+
+Implemented for two peers. Reuse the OmniSync EOS lobby and peer with a single host-owned MuJoCo simulator. Send render poses independently of reliable checkpoint chunks. Wait for EOS promotion and restore physics and controller state under a new authority epoch. The bounded rewind to the most recent complete checkpoint avoids lockstep determinism requirements.

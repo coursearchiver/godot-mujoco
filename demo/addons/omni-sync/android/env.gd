@@ -60,6 +60,8 @@ static func _load_env() -> void:
 	print("Env: Loaded ", _variables.size(), " variables from .env")
 
 static func get_var(key: String, default_value: String = "") -> String:
+	if OS.has_environment(key):
+		return OS.get_environment(key)
 	if not _loaded:
 		_load_env()
 	

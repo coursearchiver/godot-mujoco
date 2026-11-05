@@ -17,7 +17,17 @@ const GAME_SCENE = \"uid://ctoysbafhx4tj\"
 var matchmaking_time: float = 0.0
 
 func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	if \"--g1-walk-smoke\" in args or \"--g1-checkpoint-smoke\" in args:
+		get_tree().change_scene_to_file.call_deferred(\"res://UnitreeG1Walk.tscn\")
+		return
 	OmniManager.debug_mode = OmniManager.DEBUG.INFO
+	var g1_button := Button.new()
+	g1_button.text = \"G1 Multiplayer\"
+	g1_button.position = Vector2(24, 24)
+	add_child(g1_button)
+	g1_button.pressed.connect(func() -> void:
+		get_tree().change_scene_to_file(\"res://G1MultiplayerLobby.tscn\"))
 	
 	# Stop _process until matchmaking starts
 	set_process(false)

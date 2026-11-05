@@ -19,7 +19,7 @@ Audit snapshot: 2026-11-06, branch `mujoco-godot-env-v1`, code baseline `8dc9262
 | G1 fall and walking | Implemented | Separate scenes and model contracts. Fall test depends on a local nested Menagerie checkout. Walk assets and weights are tracked |
 | G1 Windows export | Implemented at earlier verified baseline, current configuration Unverified | Prior standalone run passed using the G1-specific preset. The audited current presets are different and do not include that preset |
 | EOS matchmaking, 2D sync and host handoff | Partially Implemented, live behavior Unverified | Tracked autoloads, plugin and template have source paths for login, P2P, replication, migration and player-position recovery |
-| Networked robot authority and restoration | Planned | No robot replication layer or full physics/policy checkpoint API found |
+| Networked robot authority and restoration | Implemented for the two-peer Windows G1 slice | Live direct and forced-relay EOS tests restored the G1 after host loss |
 | Embodied task planning, perception, VLA/VLN/VLM/LLM | Planned | Fixed waypoint behavior and learned locomotion exist. Higher-level model integration is absent |
 | General local/cloud/BYOK providers | Planned | Scene-specific local G1 inference exists. Generic adapters and credentials flow are absent |
 | Mobile and web game builds | Unverified | Build scripts and current presets exist. A preset alone does not establish plugin or physics compatibility |
@@ -39,3 +39,11 @@ During the audit, `8dc9262` moved the EOS template, addon, binaries, and `demo/.
 ## Maintenance
 
 Update only the affected rows and subsystem guide when work changes. Record the commit or working-tree distinction, command or test artifact, observed outcome, and remaining verification. Keep detailed API descriptions in subsystem docs and the root README.
+
+## Windows G1 multiplayer verification
+
+- Offline patrol and checkpoint continuation passed. The checkpoint test measured zero integration-state error across 650 resumed steps.
+- Direct-only EOS passed with two distinct identities. The client received poses and checkpoints without stepping its world. Graceful departure promoted the client, which restored epoch 2 and advanced.
+- Forced relay passed with two distinct identities. Killing the host process promoted the client, which restored epoch 2 and advanced.
+- Live tests used two Windows processes on one machine. Cross-machine play and rejoining after promotion remain unverified.
+- An initial Windows export succeeded. The pack contained the G1 assets and excluded the local environment file and tested credential values. The final export rerun timed out during editor startup, so the final live-tested source and the earlier export have different verification coverage.

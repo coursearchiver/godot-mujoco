@@ -42,6 +42,8 @@ func _ready() -> void:
 		return
 	if "--g1-walk-smoke" in OS.get_cmdline_user_args():
 		walk_smoke()
+	if "--g1-checkpoint-smoke" in OS.get_cmdline_user_args():
+		checkpoint_smoke()
 
 
 func fail(message: String) -> void:
@@ -120,10 +122,9 @@ func update_targets(q: PackedFloat64Array, velocity: PackedFloat64Array) -> void
 
 
 func desired_velocity(position: Vector2, rotation: Quaternion) -> Vector3:
-	var forward := float(Input.is_physical_key_pressed(KEY_W)) - float(Input.is_physical_key_pressed(KEY_S))
-	var turn := float(Input.is_physical_key_pressed(KEY_A)) - float(Input.is_physical_key_pressed(KEY_D))
-	if forward != 0.0 or turn != 0.0:
-		return Vector3(forward * 0.5, 0.0, turn * 0.7)
+	var manual := drive_intent()
+	if manual != Vector3.ZERO:
+		return manual
 	var facing := rotation * Vector3.RIGHT
 	if face_camera:
 		# The follow camera is offset in Godot +X/+Z, or MuJoCo +X/-Y.
@@ -140,6 +141,13 @@ func desired_velocity(position: Vector2, rotation: Quaternion) -> Vector3:
 	var heading := Vector2(facing.x, facing.y).angle_to(offset)
 	return Vector3(clampf(offset.length() * 0.7, 0.2, 0.5) * maxf(0.0, cos(heading)),
 		0.0, clampf(heading * 1.6, -0.8, 0.8))
+
+
+func drive_intent() -> Vector3:
+	var forward := (
+		float(Input.is_physical_key_pressed(KEY_W)) - float(Input.is_physical_key_pressed(KEY_S)))
+	var turn := float(Input.is_physical_key_pressed(KEY_A)) - float(Input.is_physical_key_pressed(KEY_D))
+	return Vector3(forward * 0.5, 0.0, turn * 0.7)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -217,4 +225,96 @@ func walk_smoke() -> void:
 		return
 	print("G1 WALK PASS: %d waypoints, camera-facing error %.2f rad, idle drift %.2f m" % [
 		reached, error, drift])
+	get_tree().quit()
+
+# Physics and policy must be captured on the same simulation tick.
+func capture_checkpoint() -> Dictionary:
+	return {
+		"version": 1, "model": checkpoint_model(), "state": world.capture_state(),
+		"ticks": ticks, "budget": step_budget, "waypoint": waypoint,
+		"reached": waypoints_reached, "wait": wait_until, "patrol": patrol,
+		"face": face_camera, "fallen": fallen, "paused": paused, "command": command,
+		"hidden": policy.hidden.duplicate(), "cell": policy.cell.duplicate(),
+		"action": action.duplicate(), "targets": targets.duplicate(),
+	}
+
+
+func checkpoint_model() -> String:
+	return "unitree-rl-gym-276801e-g1-12dof-50hz:" + world.get_mujoco_version()
+
+
+func restore_checkpoint(data: Dictionary) -> bool:
+	if data.get("version") != 1 or data.get("model") != checkpoint_model():
+		return false
+	for key in ["ticks", "waypoint", "reached"]:
+		if typeof(data.get(key)) != TYPE_INT or data[key] < 0:
+			return false
+	if data.waypoint >= WAYPOINTS.size():
+		return false
+	for key in ["budget", "wait"]:
+		if typeof(data.get(key)) != TYPE_FLOAT or not is_finite(data[key]) or data[key] < 0.0:
+			return false
+	if data.budget > 1.0:
+		return false
+	for key in ["patrol", "face", "fallen", "paused"]:
+		if typeof(data.get(key)) != TYPE_BOOL:
+			return false
+	if typeof(data.get("command")) != TYPE_VECTOR3 or not data.command.is_finite():
+		return false
+	for key in ["hidden", "cell", "action"]:
+		if typeof(data.get(key)) != TYPE_PACKED_FLOAT32_ARRAY:
+			return false
+		if data[key].size() != (12 if key == "action" else 64):
+			return false
+		for value in data[key]:
+			if not is_finite(value):
+				return false
+	if typeof(data.get("targets")) != TYPE_PACKED_FLOAT64_ARRAY or data.targets.size() != 12:
+		return false
+	for value in data.targets:
+		if not is_finite(value):
+			return false
+	if typeof(data.get("state")) != TYPE_PACKED_FLOAT64_ARRAY or not world.restore_state(data.state):
+		return false
+	ticks = data.ticks
+	step_budget = data.budget
+	waypoint = data.waypoint
+	waypoints_reached = data.reached
+	wait_until = data.wait
+	patrol = data.patrol
+	face_camera = data.face
+	fallen = data.fallen
+	paused = data.paused
+	command = data.command
+	policy.hidden = data.hidden.duplicate()
+	policy.cell = data.cell.duplicate()
+	action = data.action.duplicate()
+	targets = data.targets.duplicate()
+	return true
+
+
+func checkpoint_smoke() -> void:
+	for i in range(1357):
+		simulate_step()
+	var checkpoint := capture_checkpoint()
+	for i in range(650):
+		simulate_step()
+	var expected := capture_checkpoint()
+	var invalid := checkpoint.duplicate()
+	invalid.targets = PackedFloat64Array([NAN])
+	if restore_checkpoint(invalid) or world.capture_state() != expected.state or not restore_checkpoint(checkpoint):
+		push_error("G1 CHECKPOINT FAIL: checkpoint validation or restore")
+		get_tree().quit(1)
+		return
+	for i in range(650):
+		simulate_step()
+	var actual := capture_checkpoint()
+	var error := 0.0
+	for i in range(actual.state.size()):
+		error = maxf(error, absf(actual.state[i] - expected.state[i]))
+	if error > 1e-8 or actual.ticks != expected.ticks or actual.hidden != expected.hidden or actual.cell != expected.cell:
+		push_error("G1 CHECKPOINT FAIL: continuation error %s" % error)
+		get_tree().quit(1)
+		return
+	print("G1 CHECKPOINT PASS: 650 resumed steps, maximum integration-state error %s" % error)
 	get_tree().quit()

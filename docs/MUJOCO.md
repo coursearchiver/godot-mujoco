@@ -22,9 +22,11 @@ Use actual array dimensions. A floating base contributes different counts to `qp
 
 ## Limits
 
-The wrapper exposes selected MuJoCo APIs. Full integration-state serialization, network replication, rollback, generic scene-to-MJCF conversion, and a synchronized MuJoCo/Jolt collision world are outside the implemented surface. Godot body transforms are presentation data. `qpos`, `qvel`, and `ctrl` alone do not constitute a complete checkpoint. Native mobile build tooling exists. This audit did not run an exported mobile or web build.
+The wrapper exposes selected MuJoCo APIs, including integration-state serialization. The G1 scene owns network replication. Rollback prediction, generic scene-to-MJCF conversion, and a synchronized MuJoCo/Jolt collision world remain outside the wrapper. Godot body transforms are presentation data. `qpos`, `qvel`, and `ctrl` alone do not constitute a complete checkpoint. Native mobile build tooling exists. Mobile and web runtime were outside the Windows validation.
 
 ## Verification
+
+The G1 checkpoint test compares 650 steps after restoration with an uninterrupted run and checks malformed checkpoint rejection. It measured zero integration-state error on Windows. Run the Walk Lab with `-- --g1-checkpoint-smoke` and require its PASS marker. `capture_state()` and `restore_state(state)` use `mjSTATE_INTEGRATION`. Restore checks readiness, size, finite values and simulation time, refreshes derived values, and reapplies the integration state to retain warm start. The controller adds recurrent memory, previous action, targets, tick and patrol state.
 
 With an available Godot console executable and staged debug binaries, run from the repository root. The current EOS autoloads may affect even explicit scene launches. Use an isolated checkout with the intended config if necessary. Use the root README for CMake flags and preserve the existing project settings.
 

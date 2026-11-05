@@ -8,6 +8,7 @@
 #include <godot_cpp/variant/utility_functions.hpp>
 
 #include <mujoco/mujoco.h>
+#include <cmath>
 
 using namespace godot;
 
@@ -151,6 +152,34 @@ bool MjWorld::load_model_from_buffer(const PackedByteArray &bytes, const String 
 
 bool MjWorld::is_ready() const {
 	return model != nullptr && data != nullptr;
+}
+
+PackedFloat64Array MjWorld::capture_state() const {
+	PackedFloat64Array state;
+	if (is_ready()) {
+		state.resize(mj_stateSize(model, mjSTATE_INTEGRATION));
+		mj_getState(model, data, state.ptrw(), mjSTATE_INTEGRATION);
+	}
+	return state;
+}
+
+bool MjWorld::restore_state(const PackedFloat64Array &state) {
+	if (!is_ready() || state.size() != mj_stateSize(model, mjSTATE_INTEGRATION)) {
+		return false;
+	}
+	for (int64_t i = 0; i < state.size(); ++i) {
+		if (!std::isfinite(state[i])) {
+			return false;
+		}
+	}
+	if (state[0] < 0.0) {
+		return false;
+	}
+	mj_setState(model, data, state.ptr(), mjSTATE_INTEGRATION);
+	mj_forward(model, data);
+	// Preserve the captured solver warm start after refreshing derived data.
+	mj_setState(model, data, state.ptr(), mjSTATE_INTEGRATION);
+	return true;
 }
 
 void MjWorld::reset() {
@@ -619,6 +648,8 @@ void MjWorld::_physics_process(double delta) {
 }
 
 void MjWorld::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("capture_state"), &MjWorld::capture_state);
+	ClassDB::bind_method(D_METHOD("restore_state", "state"), &MjWorld::restore_state);
 	ClassDB::bind_method(D_METHOD("load_model", "xml_path"), &MjWorld::load_model);
 	ClassDB::bind_method(D_METHOD("load_model_from_string", "xml_text", "virtual_name"), &MjWorld::load_model_from_string, DEFVAL(String()));
 	ClassDB::bind_method(D_METHOD("free_model"), &MjWorld::free_model);

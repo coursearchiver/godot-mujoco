@@ -62,6 +62,8 @@ public:
 	void reset();
 	bool step(int n);
 	void forward();
+	PackedFloat64Array capture_state() const;
+	bool restore_state(const PackedFloat64Array &state);
 
 	// Model dimensions.
 	int get_nq() const;
