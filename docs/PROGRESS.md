@@ -1,0 +1,41 @@
+# Project progress
+
+Audit snapshot: 2026-11-06, branch `mujoco-godot-env-v1`, code baseline `2ace2b7` plus local worktree changes. This was a source/configuration audit. Earlier test evidence is listed separately from current runtime verification.
+
+## Status vocabulary
+
+- **Implemented** — The capability exists in the inspected source or configuration. Read its evidence for runtime coverage.
+- **Partially Implemented** — A scaffold or subset exists, or the integration is local-only.
+- **Planned** — A stated project goal with no verified implementation in scope.
+- **Proposed** — A candidate design awaiting a decision or validation.
+- **Unverified** — Runtime behavior, compatibility or deployment lacks supporting test evidence for the stated environment.
+
+## Inventory
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Godot 4 project and MuJoCo GDExtension | Implemented | `demo/project.godot`, `src/`, CMake, native manifest and staged Windows DLLs |
+| Pendulum, contact/debug and Drop Lab demos | Implemented | Godot scenes and scripts. Existing smoke scenes cover model load, numerical behavior and debug data |
+| G1 fall and walking | Implemented | Separate scenes and model contracts. Fall test depends on a local nested Menagerie checkout. Walk assets and weights are tracked |
+| G1 Windows export | Implemented at earlier verified baseline, current configuration Unverified | Prior standalone run passed using the G1-specific preset. The audited local presets are different and do not include that preset |
+| EOS matchmaking, 2D sync and host handoff | Partially Implemented locally, live behavior Unverified | Local autoloads, plugin and template have source paths for login, P2P, replication, migration and player-position recovery |
+| Networked robot authority and restoration | Planned | No robot replication layer or full physics/policy checkpoint API found |
+| Embodied task planning, perception, VLA/VLN/VLM/LLM | Planned | Fixed waypoint behavior and learned locomotion exist. Higher-level model integration is absent |
+| General local/cloud/BYOK providers | Planned | Scene-specific local G1 inference exists. Generic adapters and credentials flow are absent |
+| Mobile and web game builds | Unverified | Build scripts and local presets exist. A preset alone does not establish plugin or physics compatibility |
+
+## Test history
+
+Earlier Windows tests on Godot 4.7.2 covered debug/release native compilation, upstream headless, chaos and visual-debug tests, Drop Lab source/export, and G1 fall. At commit `4e00f3d`, the G1 Walk source and standalone passed four-waypoint patrol, facing and standing checks. The rendered EXE ran, and test outputs matched the original TorchScript policy within about `1e-6` over the tested recurrent samples. These checks preceded the local EOS config and preset changes. This documentation pass did not launch Godot, build binaries, export, or connect to EOS.
+
+## Gaps and next milestone
+
+1. **Establish a reproducible baseline for both runtime paths.** Separate the offline robot validation path from the local EOS startup path, decide how to source and version Omni Sync and the Menagerie dependency, and audit export filters and environment-file exclusions before packaging. Acceptance is a clean checkout that can run the offline smoke scenes and build the G1 Windows export with documented dependencies.
+2. **Validate the EOS template independently.** Verify two-peer login, match, replication and both graceful and abrupt host loss with approved local configuration. Record results without including credentials. This establishes which parts of the local template can be reused.
+3. **Choose the first gameplay integration after baseline validation.** For multiplayer, test a single authority-owned robot and client pose interpolation before implementing migration checkpoints. For embodied AI, test a bounded waypoint task and observable outcomes before integrating model providers.
+
+The current local EOS plugin, template scenes, environment files and Menagerie checkout are outside the tracked code baseline. The local Windows export preset explicitly includes an environment file by name. Review its inclusion and ignore status before staging or distributing artifacts. See [Architecture](ARCHITECTURE.md) for project boundaries and [Decisions](DECISIONS.md) for proposed directions.
+
+## Maintenance
+
+Update only the affected rows and subsystem guide when work changes. Record the commit or working-tree distinction, command or test artifact, observed outcome, and remaining verification. Keep detailed API descriptions in subsystem docs and the root README.
