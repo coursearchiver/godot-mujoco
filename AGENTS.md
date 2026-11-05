@@ -6,7 +6,7 @@ Before making changes, read [Progress](docs/PROGRESS.md), [Architecture](docs/AR
 - [Multiplayer](docs/MULTIPLAYER.md) covers EOS, authority, replication, and migration.
 - [Embodied AI](docs/EMBODIED_AI.md) and [AI providers](docs/AI_PROVIDERS.md) separate current inference from planned work.
 
-Inspect Git status and the active `demo/project.godot` before editing. The working tree may contain a local EOS template and nested model checkout. Preserve user changes and stage only task-owned files. Keep generated binaries and imports out of commits. Never push without permission.
+Inspect Git status and the active `demo/project.godot` before editing. The working tree includes the EOS template and may contain a separate local model checkout. Preserve user changes and stage only task-owned files. Keep generated binaries and imports out of commits. Never push without permission.
 
 Use GDScript for game behavior and C++ for native simulation APIs. Keep model assets and policy contracts versioned, preserve upstream-compatible APIs, and keep one owner for each physics body and simulation clock. Avoid widening scope from documentation or planning into implementation.
 

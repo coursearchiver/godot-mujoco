@@ -2,7 +2,7 @@
 
 [Current status and evidence](PROGRESS.md) · [Decision log](DECISIONS.md)
 
-The repository contains a native MuJoCo integration and a Godot 4.7 demo project. It also has a local EOS multiplayer template in the audited working tree. The robotics scenes and multiplayer template have separate runtime paths.
+The repository contains a native MuJoCo integration and a Godot 4.7 demo project. It also contains a tracked EOS multiplayer template introduced in commit `8dc9262`. The robotics scenes and multiplayer template have separate runtime paths.
 
 | Area | Responsibility | Status |
 |---|---|---|
@@ -11,13 +11,13 @@ The repository contains a native MuJoCo integration and a Godot 4.7 demo project
 | `demo/`, `demo/scripts/`, `demo/lab/` | Godot project, scenes, input, control loops, rendering and smoke checks | Implemented |
 | `demo/models/g1_walk/` | Versioned robot MJCF, mesh assets, policy weights and license | Implemented |
 | `demo/models/mujoco_menagerie/` | Separate local checkout used by the G1 fall test | Implemented locally |
-| `demo/addons/omni-sync/`, `demo/demo/scenes/` | Local EOS addon and separate 2D multiplayer template | Partially Implemented, live behavior Unverified |
+| `demo/addons/omni-sync/`, `demo/demo/scenes/` | EOS addon and separate 2D multiplayer template | Partially Implemented, live behavior Unverified |
 | `.github/workflows/`, `scripts/` | Native build and platform checks, upstream version tracking | Implemented configuration |
 | Robot authority, task reasoning and provider adapters | Future runtime systems | Planned |
 
 ## Entry points
 
-Open `demo/project.godot`. The audited Git baseline starts `UnitreeG1Walk.tscn`. The local modified project starts `res://demo/scenes/menu.tscn` and enables Omni Sync and EOS autoloads. Use **F6** on the intended scene. Changing scenes does not bypass global autoloads. The repository root is the native build root. Paths prefixed with `res://` resolve from `demo/`. The prior parent-project layout mentioned in `demo/README.md` describes an earlier setup.
+Open `demo/project.godot`. Commit `2ace2b7` started `UnitreeG1Walk.tscn`. The current committed project starts `res://demo/scenes/menu.tscn` and enables Omni Sync and EOS autoloads. Use **F6** on the intended scene. Changing scenes does not bypass global autoloads. The repository root is the native build root. Paths prefixed with `res://` resolve from `demo/`. The prior parent-project layout mentioned in `demo/README.md` describes an earlier setup.
 
 ## Robotics runtime
 

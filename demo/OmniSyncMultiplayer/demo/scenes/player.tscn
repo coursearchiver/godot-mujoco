@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cphcak8bdbhu"]
 
-[ext_resource type="Texture2D" uid="uid://brcup1eykutkb" path="res://demo/assets/square.png" id="1_adcsf"]
-[ext_resource type="FontFile" uid="uid://h27k01oo0dkj" path="res://demo/assets/quicksand.ttf" id="2_ndt2f"]
+[ext_resource type="Texture2D" uid="uid://brcup1eykutkb" path="res://OmniSyncMultiplayer/demo/assets/square.png" id="1_adcsf"]
+[ext_resource type="FontFile" uid="uid://h27k01oo0dkj" path="res://OmniSyncMultiplayer/demo/assets/quicksand.ttf" id="2_ndt2f"]
 
 [sub_resource type="GDScript" id="GDScript_g80t1"]
 resource_name = "Player"

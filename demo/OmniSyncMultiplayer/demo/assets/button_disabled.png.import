@@ -2,22 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dwm0tvl0h0lpt"
-path="res://.godot/imported/background_light.png-31afb1571e86d64810ca72d105c02769.ctex"
+uid="uid://cetjhsj0yg4u7"
+path="res://.godot/imported/button_disabled.png-51fe3b45dc59fa0dcee0044f5169f966.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://demo/assets/background_light.png"
-dest_files=["res://.godot/imported/background_light.png-31afb1571e86d64810ca72d105c02769.ctex"]
+source_file="res://OmniSyncMultiplayer/demo/assets/button_disabled.png"
+dest_files=["res://.godot/imported/button_disabled.png-51fe3b45dc59fa0dcee0044f5169f966.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
-compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -26,8 +25,6 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
-mipmaps/preserve_alpha_test_coverage=false
-mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

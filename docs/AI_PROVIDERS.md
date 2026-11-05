@@ -21,7 +21,7 @@ Track queue delay, inference time, timeouts and fallback count. Bound concurrent
 
 ## Credentials and data handling
 
-Keep service-owned secrets on a trusted backend. Prefer OS-backed storage for user-owned desktop secrets if a future BYOK feature requires persistence. Collect minimal scopes, redact headers and payloads from diagnostics, and support removal and rotation. Never ship secrets in scenes, client binaries, resource packs, export presets, Git, logs or documentation. Treat local environment files as sensitive. The local Windows template has an environment-file include filter and must be reviewed before distributing an export. Do not copy this credential-loading pattern into AI adapters.
+Keep service-owned secrets on a trusted backend. Prefer OS-backed storage for user-owned desktop secrets if a future BYOK feature requires persistence. Collect minimal scopes, redact headers and payloads from diagnostics, and support removal and rotation. Never ship secrets in scenes, client binaries, resource packs, export presets, Git, logs or documentation. Treat local environment files as sensitive. The current Windows preset has an environment-file include filter, and `demo/.env` is tracked. Review the tracked file and export filter through an approved credential-handling workflow before distribution. Its contents were not inspected in this audit. Do not copy this credential-loading pattern into AI adapters.
 
 Ask before sending sensor frames or game context off-device. Minimize payloads, document destination and retention, and validate the returned action independently of model text. Clients should send game intent or validated results through the host protocol. Provider credentials never participate in replication or migration.
 

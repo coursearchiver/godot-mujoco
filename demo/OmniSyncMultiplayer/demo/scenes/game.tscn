@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://ctoysbafhx4tj"]
 
-[ext_resource type="PackedScene" uid="uid://cphcak8bdbhu" path="res://demo/scenes/player.tscn" id="1_b8t8y"]
-[ext_resource type="Texture2D" uid="uid://dwm0tvl0h0lpt" path="res://demo/assets/background_light.png" id="1_oqx46"]
-[ext_resource type="Texture2D" uid="uid://brcup1eykutkb" path="res://demo/assets/square.png" id="2_gssul"]
-[ext_resource type="FontFile" uid="uid://h27k01oo0dkj" path="res://demo/assets/quicksand.ttf" id="3_4y8mc"]
-[ext_resource type="Texture2D" uid="uid://cetjhsj0yg4u7" path="res://demo/assets/button_disabled.png" id="6_5sgfa"]
+[ext_resource type="PackedScene" uid="uid://cphcak8bdbhu" path="res://OmniSyncMultiplayer/demo/scenes/player.tscn" id="1_b8t8y"]
+[ext_resource type="Texture2D" uid="uid://dwm0tvl0h0lpt" path="res://OmniSyncMultiplayer/demo/assets/background_light.png" id="1_oqx46"]
+[ext_resource type="Texture2D" uid="uid://brcup1eykutkb" path="res://OmniSyncMultiplayer/demo/assets/square.png" id="2_gssul"]
+[ext_resource type="FontFile" uid="uid://h27k01oo0dkj" path="res://OmniSyncMultiplayer/demo/assets/quicksand.ttf" id="3_4y8mc"]
+[ext_resource type="Texture2D" uid="uid://cetjhsj0yg4u7" path="res://OmniSyncMultiplayer/demo/assets/button_disabled.png" id="6_5sgfa"]
 
 [sub_resource type="GDScript" id="GDScript_pjiy7"]
 resource_name = "Game"

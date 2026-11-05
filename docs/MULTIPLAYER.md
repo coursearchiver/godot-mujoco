@@ -2,14 +2,14 @@
 
 ## Current state
 
-**Partially Implemented in the local working tree.** The active Godot config enables Omni Sync 1.2.0 and autoloads its EOS runtime, platform/auth/lobby/P2P helpers and `OmniManager`. The addon includes an EOS GDExtension manifest and Windows native libraries. The addon and 2D scenes are untracked in the audited checkout. A clean checkout of the audited commit starts the G1 Walk Lab.
+**Partially Implemented.** The active Godot config enables Omni Sync 1.2.0 and autoloads its EOS runtime, platform/auth/lobby/P2P helpers and `OmniManager`. The addon includes an EOS GDExtension manifest and Windows native libraries. The addon, its native binaries, and the 2D scenes are tracked as of `8dc9262`. The project starts the EOS menu. An earlier baseline started G1 Walk Lab.
 
 | Capability | Source evidence | Status |
 |---|---|---|
-| EOS bootstrap, login and matchmaking | `OmniManager.gd` initializes EOS, searches or creates a lobby, and establishes an `EOSGMultiplayerPeer` | Partially Implemented locally, live connectivity Unverified |
-| Spawning and movement | `demo/demo/scenes/game.tscn` uses `MultiplayerSpawner`. `player.tscn` assigns player-peer authority and syncs position, animation and visibility | Partially Implemented locally, live replication Unverified |
-| Lobby/transport host migration | Graceful EOS member promotion, disconnect and ping-timeout handling, peer re-creation and reconnect paths in `OmniManager.gd` | Partially Implemented locally, failure cases Unverified |
-| Player position recovery | Migration handler removes old nodes, respawns the new host and accepts reconnecting peers' saved positions | Partially Implemented locally, position-only |
+| EOS bootstrap, login and matchmaking | `OmniManager.gd` initializes EOS, searches or creates a lobby, and establishes an `EOSGMultiplayerPeer` | Partially Implemented, live connectivity Unverified |
+| Spawning and movement | `demo/demo/scenes/game.tscn` uses `MultiplayerSpawner`. `player.tscn` assigns player-peer authority and syncs position, animation and visibility | Partially Implemented, live replication Unverified |
+| Lobby/transport host migration | Graceful EOS member promotion, disconnect and ping-timeout handling, peer re-creation and reconnect paths in `OmniManager.gd` | Partially Implemented, failure cases Unverified |
+| Player position recovery | Migration handler removes old nodes, respawns the new host and accepts reconnecting peers' saved positions | Partially Implemented, position-only |
 | Authoritative robot simulation, late join, integration-state restore | No connection from the EOS game scenes to a replicated `MjWorld` or controller | Planned |
 
 Host-controlled spawning and peer-owned 2D movement are distinct from authoritative robot physics. EOS lobby ownership transfer supplies a new owner. The game must independently restore simulation state and reassign gameplay authority. Template position recovery relies in part on clients reporting saved positions. Treat that input as untrusted if extending the template into an authoritative game.
@@ -38,6 +38,6 @@ A candidate checkpoint needs the model/policy identity, schema version, authorit
 
 ## Verification plan
 
-Before calling EOS operational, run two peers from a reproducible checkout and record login, lobby create/join, replication, disconnect and reconnect. Test graceful transfer, abrupt loss, late join, stale snapshots, host/client build mismatch and invalid input. For MuJoCo migration, compare a restored continuation with an uninterrupted run and define numeric tolerances. Repeat on the intended Windows export and verify package contents. Local template export presets are configuration evidence only.
+Before calling EOS operational, run two peers from a reproducible checkout and record login, lobby create/join, replication, disconnect and reconnect. Test graceful transfer, abrupt loss, late join, stale snapshots, host/client build mismatch and invalid input. For MuJoCo migration, compare a restored continuation with an uninterrupted run and define numeric tolerances. Repeat on the intended Windows export and verify package contents. Current template export presets are configuration evidence only.
 
 Sources: [EOS Lobbies and Sessions](https://dev.epicgames.com/docs/epic-online-services/multiplayer/lobbies-and-sessions/lobbies-and-sessions-introduction?lang=en-US), [Godot high-level multiplayer](https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html), [MuJoCo computation and state](https://mujoco.readthedocs.io/en/stable/computation/index.html).

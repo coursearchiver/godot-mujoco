@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://h27k01oo0dkj"
-path="res://.godot/imported/quicksand.ttf-6ff21972d813aee73f14a6bc0c550eb8.fontdata"
+path="res://.godot/imported/quicksand.ttf-e0eb0fa297ec1b3a141569632015185a.fontdata"
 
 [deps]
 
-source_file="res://demo/assets/quicksand.ttf"
-dest_files=["res://.godot/imported/quicksand.ttf-6ff21972d813aee73f14a6bc0c550eb8.fontdata"]
+source_file="res://OmniSyncMultiplayer/demo/assets/quicksand.ttf"
+dest_files=["res://.godot/imported/quicksand.ttf-e0eb0fa297ec1b3a141569632015185a.fontdata"]
 
 [params]
 

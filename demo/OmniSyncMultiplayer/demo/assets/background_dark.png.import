@@ -2,22 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dh2xh1r1ybepi"
-path="res://.godot/imported/splash.png-ca2104e68fdbf36ce420fc7bba6345a3.ctex"
+uid="uid://0ooxb8ni7g3q"
+path="res://.godot/imported/background_dark.png-9f0d548ac7c73fdff14c0b263d72201d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://demo/assets/splash.png"
-dest_files=["res://.godot/imported/splash.png-ca2104e68fdbf36ce420fc7bba6345a3.ctex"]
+source_file="res://OmniSyncMultiplayer/demo/assets/background_dark.png"
+dest_files=["res://.godot/imported/background_dark.png-9f0d548ac7c73fdff14c0b263d72201d.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
-compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -26,8 +25,6 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
-mipmaps/preserve_alpha_test_coverage=false
-mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

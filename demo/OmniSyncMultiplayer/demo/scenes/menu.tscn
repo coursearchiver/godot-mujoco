@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://blefbnf0t16v6"]
 
-[ext_resource type="Texture2D" uid="uid://cfudb8x2beh2d" path="res://demo/assets/button_enabled.png" id="1_7qibs"]
-[ext_resource type="Texture2D" uid="uid://0ooxb8ni7g3q" path="res://demo/assets/background_dark.png" id="1_nxame"]
-[ext_resource type="Texture2D" uid="uid://cetjhsj0yg4u7" path="res://demo/assets/button_disabled.png" id="2_6gfqm"]
-[ext_resource type="FontFile" uid="uid://h27k01oo0dkj" path="res://demo/assets/quicksand.ttf" id="3_uylvf"]
+[ext_resource type="Texture2D" uid="uid://cfudb8x2beh2d" path="res://OmniSyncMultiplayer/demo/assets/button_enabled.png" id="1_7qibs"]
+[ext_resource type="Texture2D" uid="uid://0ooxb8ni7g3q" path="res://OmniSyncMultiplayer/demo/assets/background_dark.png" id="1_nxame"]
+[ext_resource type="Texture2D" uid="uid://cetjhsj0yg4u7" path="res://OmniSyncMultiplayer/demo/assets/button_disabled.png" id="2_6gfqm"]
+[ext_resource type="FontFile" uid="uid://h27k01oo0dkj" path="res://OmniSyncMultiplayer/demo/assets/quicksand.ttf" id="3_uylvf"]
 
 [sub_resource type="GDScript" id="GDScript_uylvf"]
 resource_name = "Menu"
