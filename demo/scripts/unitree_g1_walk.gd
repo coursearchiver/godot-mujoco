@@ -21,6 +21,8 @@ var patrol := true
 var face_camera := false
 var fallen := false
 var command := Vector3.ZERO
+var external_drive := false
+var external_intent := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -144,6 +146,8 @@ func desired_velocity(position: Vector2, rotation: Quaternion) -> Vector3:
 
 
 func drive_intent() -> Vector3:
+	if external_drive:
+		return external_intent
 	var forward := (
 		float(Input.is_physical_key_pressed(KEY_W)) - float(Input.is_physical_key_pressed(KEY_S)))
 	var turn := float(Input.is_physical_key_pressed(KEY_A)) - float(Input.is_physical_key_pressed(KEY_D))

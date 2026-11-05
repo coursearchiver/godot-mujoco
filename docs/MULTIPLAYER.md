@@ -49,3 +49,9 @@ Choose **G1 Multiplayer** from the main menu, select the same relay mode on both
 Only the host steps the robot. It sends poses at approximately 20 Hz and reliable checkpoints at approximately 4 Hz. The installed peer rejects unreliable-ordered delivery and oversized packets. Pose and input messages use unordered delivery with serial checks. Reliable checkpoints use bounded 800-byte chunks. A promoted peer restores the last complete compatible checkpoint before stepping under a new epoch. The client waits for EOS promotion, and returns to the lobby with a reason on timeout or missing checkpoint.
 
 Two distinct authenticated local Windows processes passed direct-only replication and graceful handoff. Forced relay passed replication and restoration after a process kill. Cross-machine and post-promotion rejoin remain unverified. The Windows preset packs raw G1 assets and excludes the environment file. Launch an exported EOS test with configuration supplied through process environment variables.
+
+## Two G1s and Windows export
+
+The host drives the blue G1 and the client drives the gold G1. With no drive input, each can patrol its own lane. The robots have separate MuJoCo worlds and do not collide with one another. The host steps both, sends one pose packet per robot to stay under the EOS limit, and checkpoints both together. The two-robot lobby uses its own protocol bucket.
+
+An exported client that lacked the raw walking policy failed during scene initialization and deliberately left the match, producing the host's disconnect message. The Windows preset must include the raw G1 XML, STL and policy files. The lobby now checks for the policy before joining. Pass `-- --g1-dual-smoke` when launching the multiplayer scene to check both walking controllers and their combined checkpoint.

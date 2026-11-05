@@ -42,6 +42,8 @@ Update only the affected rows and subsystem guide when work changes. Record the 
 
 ## Windows G1 multiplayer verification
 
+The two-robot variant passed the dual walking and checkpoint comparison marker with a 4,984-byte checkpoint. The test process timed out after printing the marker. The reported Windows disconnect was traced to a missing packed walking policy, which caused the exported peer to leave the lobby during scene startup.
+
 - Offline patrol and checkpoint continuation passed. The checkpoint test measured zero integration-state error across 650 resumed steps.
 - Direct-only EOS passed with two distinct identities. The client received poses and checkpoints without stepping its world. Graceful departure promoted the client, which restored epoch 2 and advanced.
 - Forced relay passed with two distinct identities. Killing the host process promoted the client, which restored epoch 2 and advanced.

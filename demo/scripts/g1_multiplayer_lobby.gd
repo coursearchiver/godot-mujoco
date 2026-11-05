@@ -26,6 +26,9 @@ func _ready() -> void:
 
 
 func connect_match() -> void:
+	if FileAccess.get_file_as_bytes("res://models/g1_walk/policy.bin").size() != 125616:
+		status.text = "This build is missing the G1 walking policy. Re-export with the G1 asset filters."
+		return
 	var mode := modes.get_selected_id() as EOS.P2P.RelayControl
 	var result := HP2P.set_relay_control(mode)
 	if result != EOS.Result.Success or HP2P.get_relay_control() != mode:
@@ -34,7 +37,7 @@ func connect_match() -> void:
 	play.disabled = true
 	$Options/Back.disabled = true
 	print("G1 EOS relay setting applied: ", mode)
-	OmniManager.search_for_match(OmniManager.G1_BUCKET_PREFIX + str(mode), 2)
+	OmniManager.search_for_match(OmniManager.G1_BUCKET_PREFIX + "DUAL-" + str(mode), 2)
 
 
 func on_login(_puid: String) -> void:
