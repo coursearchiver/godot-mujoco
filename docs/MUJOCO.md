@@ -1,0 +1,42 @@
+# MuJoCo integration
+
+## Implemented
+
+`src/register_types.cpp` registers `MjWorld`. Each instance owns an `mjModel` and `mjData`. Keep model loading, stepping and reads for each instance on a single owner thread. `load_model()` reads files through Godot and builds a MuJoCo VFS using files relative to the model directory. Static Godot directory queries avoid wrapping the problematic platform DirAccess instance. Successful compilation replaces the prior model. Failed compilation preserves it. Scope each MJCF and its asset tree to a dedicated folder. Add raw model dependencies to the export preset and test the packed build.
+
+| API area | Examples |
+|---|---|
+| Lifecycle and clock | `load_model`, `load_model_from_string`, `is_ready`, `free_model`, `reset`, `forward`, `step(n)`, timestep/time access |
+| Model and actuation | Dimensions, name/ID lookup, scalar controls and packed `qpos`, `qvel`, `ctrl` getters/setters |
+| Sensors and geometry | `get_sensordata`, `get_sensor`, body transforms, contact points/forces, center of mass and joint axes |
+| Diagnostics | Version, errors, contact count, energy, warnings, aggregate debug info and GDScript `MjDebugDraw` |
+
+Use actual array dimensions. A floating base contributes different counts to `qpos` and `qvel`. State setters require exact lengths. After changing positions or velocities, call `forward()` before consuming derived transforms. Use explicit stepping for controllers, or `auto_step` with `steps_per_tick` for simple inspector-driven scenes. Avoid advancing one world from both paths. Sensors come from the MJCF. A native sensor getter alone does not imply that a particular robot has a configured sensor.
+
+## Scenes and controllers
+
+- `Main.tscn` and `ChaosPendulum.tscn` visualize single and double pendulums. `VisualDebug.tscn` exercises contact and geometry overlays.
+- `lab/Lab.tscn` drops free bodies and exposes pause, step, and reset.
+- `UnitreeG1.tscn` uses Menagerie's 29-DoF G1 as a fall test. It reads the local Menagerie checkout. The robot preview uses STL meshes loaded by an editor tool script.
+- `UnitreeG1Walk.tscn` uses a distinct Unitree RL Gym 12-actuator model and bundled checkpoint tensors. The controller samples 47 observations, evaluates a 64-state LSTM and actor at 50 Hz, and uses 12 position targets to compute torques at 500 Hz. Observations include angular velocity, projected gravity, velocity command, joint state, previous action and gait phase. Reset clears MuJoCo state and controller memory. GDScript owns waypoint selection, manual driving, camera-facing mode and fall detection. A fall requires reset. See [Embodied AI](EMBODIED_AI.md).
+
+## Limits
+
+The wrapper exposes selected MuJoCo APIs. Full integration-state serialization, network replication, rollback, generic scene-to-MJCF conversion, and a synchronized MuJoCo/Jolt collision world are outside the implemented surface. Godot body transforms are presentation data. `qpos`, `qvel`, and `ctrl` alone do not constitute a complete checkpoint. Native mobile build tooling exists. This audit did not run an exported mobile or web build.
+
+## Verification
+
+With an available Godot console executable and staged debug binaries, run from the repository root. The current local EOS autoloads may affect even explicit scene launches. Use an isolated checkout with the intended config if necessary. Use the root README for CMake flags and preserve the existing project settings.
+
+```powershell
+godot --headless --path demo --editor --import
+godot --headless --path demo --quit-after 600 res://HeadlessTest.tscn
+godot --headless --path demo --quit-after 600 res://ChaosPendulumTest.tscn
+godot --headless --path demo --quit-after 600 res://VisualDebugTest.tscn
+godot --headless --path demo --quit-after 480 res://UnitreeG1.tscn -- --g1-smoke
+godot --headless --path demo --quit-after 480 res://UnitreeG1Walk.tscn -- --g1-walk-smoke
+```
+
+Require the scene's PASS marker and a successful exit. A bounded engine exit can occur after a parse failure. The upstream headless test deliberately exercises invalid state input. For export, verify which preset is present first. The committed G1 preset has explicit XML, STL and policy filters. The local template presets differ. Test from the output directory with the shipped extension and MuJoCo DLLs.
+
+Sources: [MuJoCo computation and state](https://mujoco.readthedocs.io/en/stable/computation/index.html), [Menagerie](https://github.com/google-deepmind/mujoco_menagerie), [pinned Unitree RL Gym](https://github.com/unitreerobotics/unitree_rl_gym/tree/276801e46c5d433564f24658bac64f254b7d2d4b).
