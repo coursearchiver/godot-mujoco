@@ -1,0 +1,7 @@
+I made my own Test ENV with EOS Keys
+
+you can use it for any testing any game you want
+
+But when you ship a game, its better to use your own EOS ID with your own Epic Games Account
+
+You might need to export game build as exe and then launch the exe for 2nd player, contradicting the Readme.
