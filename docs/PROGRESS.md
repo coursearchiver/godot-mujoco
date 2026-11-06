@@ -46,6 +46,8 @@ On the netfox branch, a two-process Blazium LAN smoke run negotiated a 30 Hz net
 
 Built the matching Blazium 4.8 Windows debug template and exported the G1 project. Two rendered standalone EXEs passed the LAN replica-motion smoke under normal delivery and with 100 ms application-level pose delay and deterministic pose drops. A concurrent initial headless test could not bind the occupied LAN port. A later rendered pair passed on that port. No visual jitter metric or prediction comparison was established.
 
+The final standalone LAN runs also confirmed separate host and client commands in both cases. The forced-relay EOS pair authenticated, found the matching lobby and attempted P2P, but the connection failed before robot replication. EOS migration with netfox timing remains unverified. The exported pack excludes the local environment file. Start the EOS build with credentials supplied through the process environment.
+
 The two-robot variant passed the dual walking and checkpoint comparison marker with a 4,984-byte checkpoint. The test process timed out after printing the marker. The reported Windows disconnect was traced to a missing packed walking policy, which caused the exported peer to leave the lobby during scene startup.
 
 - Offline patrol and checkpoint continuation passed. The checkpoint test measured zero integration-state error across 650 resumed steps.
