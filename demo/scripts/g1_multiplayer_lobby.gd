@@ -108,6 +108,10 @@ func set_match_buttons(disabled: bool) -> void:
 
 
 func on_login(_puid: String) -> void:
+	if OS.is_debug_build():
+		var args := OS.get_cmdline_user_args()
+		if "--g1-eos-host-smoke" in args or "--g1-eos-client-smoke" in args:
+			connect_match.call_deferred("--g1-eos-host-smoke" in args)
 	if uses_lan():
 		return
 	set_match_buttons(false)

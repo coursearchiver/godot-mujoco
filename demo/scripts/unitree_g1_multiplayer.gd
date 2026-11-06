@@ -27,6 +27,9 @@ const SNAPSHOT_LIMIT := 24
 var pose_history := [[], []]
 var playback_time := -1.0
 var smoke_origins: Array[Vector3]
+var smoke_host := "--g1-lan-host-smoke" in OS.get_cmdline_user_args() or "--g1-eos-host-smoke" in OS.get_cmdline_user_args()
+var smoke_client := "--g1-lan-client-smoke" in OS.get_cmdline_user_args() or "--g1-eos-client-smoke" in OS.get_cmdline_user_args()
+var smoke_logged_input := false
 var smoke_impairment := "--g1-smoke-impaired" in OS.get_cmdline_user_args()
 var last_pose_time := [-1.0, -1.0]
 var pose_sequences := [-1, -1]
@@ -94,17 +97,21 @@ func _physics_process(delta: float) -> void:
 				if input_sequence % 5 == 1:
 					request_epoch.rpc_id(1)
 			else:
-				receive_input.rpc_id(1, epoch, input_sequence, keyboard_intent())
+				var intent := Vector3(0.45, 0.0, 0.0) if OS.is_debug_build() and smoke_client else keyboard_intent()
+				receive_input.rpc_id(1, epoch, input_sequence, intent)
 
 
 func on_network_tick(delta: float, tick: int) -> void:
 	if returning or not active_host or not connected() or not multiplayer.is_server() or OmniManager.is_migrating_host:
 		return
-	var local := keyboard_intent()
+	var local := Vector3(0.25, 0.0, 0.0) if OS.is_debug_build() and smoke_host else keyboard_intent()
 	var remote := remote_input if Time.get_ticks_msec() - input_received_ms <= INPUT_TIMEOUT_MS else Vector3.ZERO
 	external_drive = true
 	external_intent = local if local_slot == 0 else remote
 	second.external_intent = local if local_slot == 1 else remote
+	if OS.is_debug_build() and smoke_host and not smoke_logged_input and is_equal_approx(remote.x, 0.45):
+		smoke_logged_input = true
+		print("G1 INPUT PASS: separate host and client commands applied")
 	advance_simulation(delta)
 	second.advance_simulation(delta)
 	status.text = " G1 multiplayer | host | epoch %d | %.2f s | %d contacts\n WASD: drive %s G1   P: patrol   Esc: leave " % [
@@ -175,7 +182,7 @@ func _process(delta: float) -> void:
 		render_remote_poses(delta)
 	var a: Node3D = links[world.body_id("pelvis")]
 	var b: Node3D = second.links[second.world.body_id("pelvis")]
-	if "--g1-lan-client-smoke" in OS.get_cmdline_user_args() and playback_time >= 0.0:
+	if OS.is_debug_build() and smoke_client and playback_time >= 0.0:
 		check_lan_smoke(a.global_position, b.global_position)
 	var center := (a.global_position + b.global_position) * 0.5
 	var zoom := maxf(1.0, a.global_position.distance_to(b.global_position) / 3.0)
@@ -187,7 +194,7 @@ func check_lan_smoke(a: Vector3, b: Vector3) -> void:
 		smoke_origins.assign([a, b])
 		return
 	if a.distance_to(smoke_origins[0]) > 0.4 and b.distance_to(smoke_origins[1]) > 0.4:
-		print("G1 LAN PASS: both interpolated replicas moved")
+		print("G1 %s PASS: both interpolated replicas moved" % ("LAN" if get_tree().has_meta("g1_lan") else "EOS"))
 		get_tree().quit()
 
 
