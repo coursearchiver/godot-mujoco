@@ -41,6 +41,8 @@ var last_pose_received_ms := 0
 
 
 func _ready() -> void:
+	# NetworkTime and the client pose buffer already interpolate presentation.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	super._ready()
 	if world == null or not world.is_ready():
 		call_deferred("return_to_lobby", "G1 assets failed to load. Check the export includes policy.bin, XML and STL files.")
