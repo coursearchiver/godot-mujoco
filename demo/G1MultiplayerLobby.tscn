@@ -18,6 +18,18 @@ text = "UNITREE G1 MULTIPLAYER"
 [node name="Status" type="Label" parent="Options"]
 autowrap_mode = 2
 
+[node name="Transport" type="OptionButton" parent="Options"]
+
+[node name="Address" type="LineEdit" parent="Options"]
+text = "127.0.0.1"
+placeholder_text = "Host IP address"
+
+[node name="Port" type="SpinBox" parent="Options"]
+min_value = 1024.0
+max_value = 65535.0
+value = 29475.0
+suffix = "UDP port"
+
 [node name="RelayMode" type="OptionButton" parent="Options"]
 
 [node name="Play" type="Button" parent="Options"]

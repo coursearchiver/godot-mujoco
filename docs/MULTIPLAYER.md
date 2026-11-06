@@ -61,3 +61,11 @@ For G1 matches, a missed heartbeat alone does not start migration. The client ke
 The G1 lobby now separates **Host** from **Join**. Join reports an empty search instead of creating another lobby. Peers must use the same relay mode and protocol version. Compare the role and epoch shown in each window before diagnosing pose drift. Two epoch-1 hosts indicate two simulations.
 
 Robot control follows the local slot after migration. The original host starts grey and the joining client starts gold. If gold becomes the host, it keeps gold and assigns grey to the next client. Simulation authority and local robot ownership are separate.
+
+## Shared EOS and LAN simulation
+
+Select EOS or LAN (ENet) before hosting or joining. LAN uses the displayed UDP port and a host IP on the client. The lobby defaults to loopback for local testing. A LAN host disconnect returns the client to the lobby. EOS keeps its existing host promotion and checkpoint restoration path.
+
+Both modes step the two authoritative MuJoCo worlds from netfox's `NetworkTime.on_tick`. The engine physics callback handles connection status and client input delivery. Both robot pose packets share a host timestamp. A bounded client buffer uses a common playback cursor targeting 120 ms behind the newest sample present for both robots. During packet gaps the cursor stops at the latest common sample. Host migration clears the pose timeline and restores both MuJoCo integration states and controller memory before ticking the new epoch.
+
+Rocket League uses netfox rollback and a manual Godot physics-space driver. G1 uses netfox's clock and keeps a MuJoCo-specific checkpoint. Local input prediction and rollback replay are future work. The debug LAN smoke flags exercise the normal Host and Join paths. Launch the lobby with `-- --g1-lan-host-smoke` and `-- --g1-lan-client-smoke`. Append `--g1-smoke-impaired` on the host to delay pose packets by 100 ms and drop every tenth pose batch. This tests application-level pose delivery, not impairment of the full transport.

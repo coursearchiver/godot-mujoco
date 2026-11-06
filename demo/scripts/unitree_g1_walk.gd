@@ -77,6 +77,10 @@ func reset() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	advance_simulation(delta)
+
+
+func advance_simulation(delta: float) -> void:
 	if Engine.is_editor_hint() or world == null or not world.is_ready() or paused or fallen:
 		return
 	step_budget += delta

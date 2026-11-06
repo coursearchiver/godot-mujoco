@@ -58,6 +58,9 @@ const HOST_TIMEOUT_MS: int = 2500
 
 
 func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	if "--g1-lan-host-smoke" in args or "--g1-lan-client-smoke" in args:
+		return
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().set_auto_accept_quit(false)
 
@@ -150,6 +153,8 @@ func _proactively_handover_host() -> void:
 
 
 func _process(_delta: float) -> void:
+	if get_tree().has_meta("g1_lan"):
+		return
 	if not is_logged_in or not multiplayer.has_multiplayer_peer():
 		return
 	if multiplayer.is_server():
@@ -356,6 +361,8 @@ func _setup_client_peer(host_puid: String) -> void:
 
 
 func _on_godot_connected_to_server() -> void:
+	if get_tree().has_meta("g1_lan"):
+		return
 	is_searching = false
 	_log("Successfully connected to host P2P server.", DEBUG.INFO)
 	_set_status("Connected to Host!")
@@ -371,6 +378,8 @@ func _on_godot_connected_to_server() -> void:
 
 
 func _on_godot_connection_failed() -> void:
+	if get_tree().has_meta("g1_lan"):
+		return
 	_report_error("Connection", "Timeout or rejection from host.")
 	is_searching = false
 	_set_status("Connection to Host failed.")
@@ -385,12 +394,16 @@ func _trigger_match_start() -> void:
 # 4. PEER CONNECTIONS & SLOTS
 # ==============================================================================
 func _on_godot_peer_connected(id: int) -> void:
+	if get_tree().has_meta("g1_lan"):
+		return
 	_log("Peer connected: " + str(id), DEBUG.INFO)
 	if not joined_peers.has(id):
 		joined_peers.append(id)
 
 
 func _on_godot_peer_disconnected(id: int) -> void:
+	if get_tree().has_meta("g1_lan"):
+		return
 	_log("Peer disconnected: " + str(id), DEBUG.INFO)
 	if is_migrating_host:
 		return
@@ -434,6 +447,8 @@ func _on_eos_lobby_member_status_received(data: Dictionary) -> void:
 
 
 func _on_godot_server_disconnected() -> void:
+	if get_tree().has_meta("g1_lan"):
+		return
 	_log("P2P connection to host closed unexpectedly.", DEBUG.ERROR)
 	if current_lobby != null and not is_migrating_host:
 		_set_status("Host disconnected. Migrating host...")
