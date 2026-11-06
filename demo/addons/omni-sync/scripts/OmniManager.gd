@@ -162,7 +162,9 @@ func _process(_delta: float) -> void:
 		_last_ping_time = now
 		_ping_host.rpc_id(1, now)
 
-	if not is_migrating_host and not waiting_for_eos_promotion and _last_pong_time > 0 and (now - _last_pong_time) >= HOST_TIMEOUT_MS:
+	# A stalled G1 heartbeat can occur while the host loads two robots.
+	# Only transport or EOS lobby events initiate G1 migration.
+	if not match_bucket.begins_with(G1_BUCKET_PREFIX) and not is_migrating_host and not waiting_for_eos_promotion and _last_pong_time > 0 and (now - _last_pong_time) >= HOST_TIMEOUT_MS:
 		_log("Host unresponsive (%d ms). Migrating host..." % (now - _last_pong_time), DEBUG.INFO)
 		_set_status("Host connection lost. Migrating host...")
 		_handle_host_loss()

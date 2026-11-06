@@ -34,6 +34,7 @@ var returning := false
 var disconnected_for := 0.0
 var ready_peer := 0
 var host_unavailable := false
+var last_pose_received_ms := 0
 
 
 func _ready() -> void:
@@ -93,6 +94,10 @@ func _physics_process(delta: float) -> void:
 			sequence += 1
 			send_checkpoint()
 	elif not multiplayer.is_server():
+		if last_pose_received_ms == 0:
+			status.text = "G1 multiplayer | syncing with host · WASD drives gold"
+		elif Time.get_ticks_msec() - last_pose_received_ms > 3000:
+			status.text = "G1 multiplayer | waiting for robot updates · WASD drives gold"
 		pose_elapsed += delta
 		if pose_elapsed >= POSE_INTERVAL:
 			pose_elapsed = 0.0
@@ -214,6 +219,7 @@ func receive_pose(packet_epoch: int, serial: int, slot: int, time: float,
 	blend_elapsed[slot] = 0.0
 	last_pose_time[slot] = time
 	pose_sequences[slot] = serial
+	last_pose_received_ms = Time.get_ticks_msec()
 	$Waypoint.hide()
 	if slot == 1:
 		status.text = " G1 multiplayer | client | epoch %d | %.2f s | %d contacts\n WASD: drive gold G1   Esc: leave " % [
@@ -276,6 +282,7 @@ func on_host_migrated(_new_host: String, is_local_host: bool) -> void:
 	ready_peer = 0
 	sequence = 0
 	pose_sequences = [-1, -1]
+	last_pose_received_ms = 0
 	last_checkpoint_sequence = -1
 	last_input_sequence = -1
 	last_pose_time = [-1.0, -1.0]

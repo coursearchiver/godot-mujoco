@@ -55,3 +55,5 @@ Two distinct authenticated local Windows processes passed direct-only replicatio
 The host drives the blue G1 and the client drives the gold G1. With no drive input, each can patrol its own lane. The robots have separate MuJoCo worlds and do not collide with one another. The host steps both, sends one pose packet per robot to stay under the EOS limit, and checkpoints both together. The two-robot lobby uses its own protocol bucket.
 
 An exported client that lacked the raw walking policy failed during scene initialization and deliberately left the match, producing the host's disconnect message. The Windows preset must include the raw G1 XML, STL and policy files. The lobby now checks for the policy before joining. Pass `-- --g1-dual-smoke` when launching the multiplayer scene to check both walking controllers and their combined checkpoint.
+
+For G1 matches, a missed heartbeat alone does not start migration. The client keeps sending inputs during pose delays. Transport disconnect and EOS lobby events still drive promotion and checkpoint restoration.
