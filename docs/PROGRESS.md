@@ -42,6 +42,8 @@ Update only the affected rows and subsystem guide when work changes. Record the 
 
 ## Windows G1 multiplayer verification
 
+On the netfox branch, a two-process Blazium LAN smoke run negotiated a 30 Hz netfox clock and rendered motion on both client replicas. The earlier two-robot checkpoint comparison passed. These headless checks do not establish visual smoothness or the updated EOS migration behavior.
+
 The two-robot variant passed the dual walking and checkpoint comparison marker with a 4,984-byte checkpoint. The test process timed out after printing the marker. The reported Windows disconnect was traced to a missing packed walking policy, which caused the exported peer to leave the lobby during scene startup.
 
 - Offline patrol and checkpoint continuation passed. The checkpoint test measured zero integration-state error across 650 resumed steps.
