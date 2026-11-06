@@ -21,7 +21,10 @@ autowrap_mode = 2
 [node name="RelayMode" type="OptionButton" parent="Options"]
 
 [node name="Play" type="Button" parent="Options"]
-text = "Find or host a G1 match"
+text = "Join an existing G1 match"
+
+[node name="Host" type="Button" parent="Options"]
+text = "Host a G1 match"
 
 [node name="Back" type="Button" parent="Options"]
 text = "Back to 2D lobby"

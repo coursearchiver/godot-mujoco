@@ -57,3 +57,7 @@ The host drives the blue G1 and the client drives the gold G1. With no drive inp
 An exported client that lacked the raw walking policy failed during scene initialization and deliberately left the match, producing the host's disconnect message. The Windows preset must include the raw G1 XML, STL and policy files. The lobby now checks for the policy before joining. Pass `-- --g1-dual-smoke` when launching the multiplayer scene to check both walking controllers and their combined checkpoint.
 
 For G1 matches, a missed heartbeat alone does not start migration. The client keeps sending inputs during pose delays. Transport disconnect and EOS lobby events still drive promotion and checkpoint restoration.
+
+The G1 lobby now separates **Host** from **Join**. Join reports an empty search instead of creating another lobby. Peers must use the same relay mode and protocol version. Compare the role and epoch shown in each window before diagnosing pose drift. Two epoch-1 hosts indicate two simulations.
+
+Robot control follows the local slot after migration. The original host starts grey and the joining client starts gold. If gold becomes the host, it keeps gold and assigns grey to the next client. Simulation authority and local robot ownership are separate.

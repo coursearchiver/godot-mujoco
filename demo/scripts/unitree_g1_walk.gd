@@ -148,6 +148,10 @@ func desired_velocity(position: Vector2, rotation: Quaternion) -> Vector3:
 func drive_intent() -> Vector3:
 	if external_drive:
 		return external_intent
+	return keyboard_intent()
+
+
+func keyboard_intent() -> Vector3:
 	var forward := (
 		float(Input.is_physical_key_pressed(KEY_W)) - float(Input.is_physical_key_pressed(KEY_S)))
 	var turn := float(Input.is_physical_key_pressed(KEY_A)) - float(Input.is_physical_key_pressed(KEY_D))

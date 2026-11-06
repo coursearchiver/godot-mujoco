@@ -30,6 +30,7 @@ var last_pose_time := [-1.0, -1.0]
 var pose_sequences := [-1, -1]
 var second: Node3D
 var active_host := false
+var local_slot := 0
 var returning := false
 var disconnected_for := 0.0
 var ready_peer := 0
@@ -51,6 +52,7 @@ func _ready() -> void:
 		return
 	active_host = multiplayer.is_server()
 	if not active_host:
+		local_slot = 1
 		epoch = 0
 	OmniManager.host_migrated.connect(on_host_migrated)
 	OmniManager.host_unavailable.connect(func() -> void: host_unavailable = not active_host)
@@ -75,11 +77,15 @@ func _physics_process(delta: float) -> void:
 		return
 	disconnected_for = 0.0
 	if active_host and multiplayer.is_server():
+		var local := keyboard_intent()
+		var remote := remote_input if Time.get_ticks_msec() - input_received_ms <= INPUT_TIMEOUT_MS else Vector3.ZERO
+		external_drive = true
+		external_intent = local if local_slot == 0 else remote
+		second.external_intent = local if local_slot == 1 else remote
 		super._physics_process(delta)
-		second.external_intent = remote_input if Time.get_ticks_msec() - input_received_ms <= INPUT_TIMEOUT_MS else Vector3.ZERO
 		second._physics_process(delta)
-		status.text = " G1 multiplayer | host | epoch %d | %.2f s | %d contacts\n WASD: drive blue G1   P: patrol   Esc: leave " % [
-			epoch, world.get_time(), world.get_ncon()]
+		status.text = " G1 multiplayer | host | epoch %d | %.2f s | %d contacts\n WASD: drive %s G1   P: patrol   Esc: leave " % [
+			epoch, world.get_time(), world.get_ncon(), robot_color()]
 		pose_elapsed += delta
 		checkpoint_elapsed += delta
 		if ready_peer == 0:
@@ -95,9 +101,9 @@ func _physics_process(delta: float) -> void:
 			send_checkpoint()
 	elif not multiplayer.is_server():
 		if last_pose_received_ms == 0:
-			status.text = "G1 multiplayer | syncing with host · WASD drives gold"
+			status.text = "G1 multiplayer | syncing with host · WASD drives your G1"
 		elif Time.get_ticks_msec() - last_pose_received_ms > 3000:
-			status.text = "G1 multiplayer | waiting for robot updates · WASD drives gold"
+			status.text = "G1 multiplayer | waiting for robot updates · WASD drives your G1"
 		pose_elapsed += delta
 		if pose_elapsed >= POSE_INTERVAL:
 			pose_elapsed = 0.0
@@ -106,7 +112,7 @@ func _physics_process(delta: float) -> void:
 				if input_sequence % 5 == 1:
 					request_epoch.rpc_id(1)
 			else:
-				receive_input.rpc_id(1, epoch, input_sequence, super.drive_intent())
+				receive_input.rpc_id(1, epoch, input_sequence, keyboard_intent())
 
 
 func spawn_second() -> void:
@@ -173,12 +179,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func request_epoch() -> void:
 	var sender := multiplayer.get_remote_sender_id()
 	if active_host and multiplayer.is_server() and multiplayer.get_peers().has(sender):
-		sync_epoch.rpc_id(sender, epoch)
+		sync_epoch.rpc_id(sender, epoch, 1 - local_slot)
 
 
 @rpc("authority", "call_remote", "reliable")
-func sync_epoch(host_epoch: int) -> void:
-	if not active_host and epoch == 0 and host_epoch > 0:
+func sync_epoch(host_epoch: int, assigned_slot: int) -> void:
+	if not active_host and epoch == 0 and host_epoch > 0 and assigned_slot in [0, 1]:
+		local_slot = assigned_slot
 		epoch = host_epoch
 
 
@@ -222,8 +229,12 @@ func receive_pose(packet_epoch: int, serial: int, slot: int, time: float,
 	last_pose_received_ms = Time.get_ticks_msec()
 	$Waypoint.hide()
 	if slot == 1:
-		status.text = " G1 multiplayer | client | epoch %d | %.2f s | %d contacts\n WASD: drive gold G1   Esc: leave " % [
-			epoch, time, contacts]
+		status.text = " G1 multiplayer | client | epoch %d | %.2f s | %d contacts\n WASD: drive %s G1   Esc: leave " % [
+			epoch, time, contacts, robot_color()]
+
+
+func robot_color() -> String:
+	return "grey" if local_slot == 0 else "gold"
 
 
 func send_checkpoint() -> void:

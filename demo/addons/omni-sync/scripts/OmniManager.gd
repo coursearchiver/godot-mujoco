@@ -229,7 +229,7 @@ func _on_eos_login_status_changed(data: Dictionary) -> void:
 # ==============================================================================
 # 2. AUTOMATIC QUICK MATCHMAKING
 # ==============================================================================
-func search_for_match(bucket: String = BUCKET_ID, capacity: int = MAX_PLAYERS) -> void:
+func search_for_match(bucket: String = BUCKET_ID, capacity: int = MAX_PLAYERS, join_only := false, host_only := false) -> void:
 	if not is_logged_in or is_searching:
 		return
 	is_searching = true
@@ -245,42 +245,48 @@ func search_for_match(bucket: String = BUCKET_ID, capacity: int = MAX_PLAYERS) -
 			await current_lobby.leave_async()
 		current_lobby = null
 
-	await get_tree().create_timer(randf_range(0.15, 0.55)).timeout
+	if not host_only:
+		await get_tree().create_timer(randf_range(0.15, 0.55)).timeout
 
-	var lobbies: Array = await HLobbies.search_by_bucket_id_async(match_bucket)
-	if lobbies == null:
-		_report_error("Matchmaking", "Search failed. Check network connection.")
-		is_searching = false
-		_set_status("Matchmaking failed.")
-		return
-
-	var joinable_lobbies: Array[HLobby] = []
-	for lobby: HLobby in lobbies:
-		_log("Found lobby: id=%s, owner=%s, slots=%d, members=%d" % [lobby.lobby_id, lobby.owner_product_user_id, lobby.available_slots, lobby.members.size()], DEBUG.INFO)
-		if not local_puid.is_empty() and lobby.owner_product_user_id == local_puid:
-			_log("Skipping own lobby", DEBUG.INFO)
-			continue
-		if lobby.available_slots > 0 and lobby.members.size() < match_capacity:
-			joinable_lobbies.append(lobby)
-
-	if not joinable_lobbies.is_empty():
-		var random_lobby: HLobby = joinable_lobbies.pick_random()
-		_set_status("Match found! Joining...")
-		_log("Joining lobby: " + random_lobby.lobby_id, DEBUG.INFO)
-		
-		# Prefer join_async since random_lobby has the search details handle
-		var joined_lobby: HLobby = await HLobbies.join_async(random_lobby)
-		if joined_lobby == null:
-			joined_lobby = await HLobbies.join_by_id_async(random_lobby.lobby_id)
-		
-		if joined_lobby != null:
-			current_lobby = joined_lobby
-			match_found.emit()
-			_setup_client_peer(current_lobby.owner_product_user_id)
+		var lobbies: Array = await HLobbies.search_by_bucket_id_async(match_bucket)
+		if lobbies == null:
+			_report_error("Matchmaking", "Search failed. Check network connection.")
 			is_searching = false
+			_set_status("Matchmaking failed.")
 			return
-		else:
-			_report_error("Matchmaking", "Failed to join found lobby.")
+
+		var joinable_lobbies: Array[HLobby] = []
+		for lobby: HLobby in lobbies:
+			_log("Found lobby: id=%s, owner=%s, slots=%d, members=%d" % [lobby.lobby_id, lobby.owner_product_user_id, lobby.available_slots, lobby.members.size()], DEBUG.INFO)
+			if not local_puid.is_empty() and lobby.owner_product_user_id == local_puid:
+				_log("Skipping own lobby", DEBUG.INFO)
+				continue
+			if lobby.available_slots > 0 and lobby.members.size() < match_capacity:
+				joinable_lobbies.append(lobby)
+
+		if not joinable_lobbies.is_empty():
+			var random_lobby: HLobby = joinable_lobbies.pick_random()
+			_set_status("Match found! Joining...")
+			_log("Joining lobby: " + random_lobby.lobby_id, DEBUG.INFO)
+
+			# Prefer join_async since random_lobby has the search details handle
+			var joined_lobby: HLobby = await HLobbies.join_async(random_lobby)
+			if joined_lobby == null:
+				joined_lobby = await HLobbies.join_by_id_async(random_lobby.lobby_id)
+
+			if joined_lobby != null:
+				current_lobby = joined_lobby
+				match_found.emit()
+				_setup_client_peer(current_lobby.owner_product_user_id)
+				is_searching = false
+				return
+			else:
+				_report_error("Matchmaking", "Failed to join found lobby.")
+
+	if join_only:
+		is_searching = false
+		_set_status("No open match found. Start a host first, then try Join again.")
+		return
 
 	_set_status("Creating new match as Host...")
 	_log("No lobbies found. Creating a new one...", DEBUG.INFO)
