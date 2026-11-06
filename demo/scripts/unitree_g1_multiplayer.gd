@@ -95,7 +95,7 @@ func _physics_process(delta: float) -> void:
 				receive_input.rpc_id(1, epoch, input_sequence, keyboard_intent())
 
 
-func on_network_tick(delta: float, _tick: int) -> void:
+func on_network_tick(delta: float, tick: int) -> void:
 	if returning or not active_host or not connected() or not multiplayer.is_server() or OmniManager.is_migrating_host:
 		return
 	var local := keyboard_intent()
@@ -116,7 +116,7 @@ func on_network_tick(delta: float, _tick: int) -> void:
 	if pose_elapsed >= POSE_INTERVAL:
 		pose_elapsed -= POSE_INTERVAL
 		sequence += 1
-		var stamp := Time.get_ticks_msec() * 0.001
+		var stamp := tick * delta
 		send_pose(0, self, stamp)
 		send_pose(1, second, stamp)
 	if checkpoint_elapsed >= CHECKPOINT_INTERVAL:
