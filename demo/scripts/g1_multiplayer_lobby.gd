@@ -9,6 +9,10 @@ const MENU := "res://OmniSyncMultiplayer/demo/scenes/menu.tscn"
 
 
 func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.has("--rollback-host") or args.has("--rollback-client") or args.has("--rollback-replay"):
+		get_tree().change_scene_to_file.call_deferred("res://robot_starter/SharedRollback.tscn")
+		return
 	$Options/Transport.add_item("EOS")
 	$Options/Transport.add_item("LAN (ENet)")
 	$Options/Transport.item_selected.connect(update_transport)
@@ -27,7 +31,6 @@ func _ready() -> void:
 	set_match_buttons(not OmniManager.is_logged_in)
 	status.text = "Ready" if OmniManager.is_logged_in else "Waiting for EOS login"
 	update_transport(0)
-	var args := OS.get_cmdline_user_args()
 	if "--g1-lan-host-smoke" in args or "--g1-lan-client-smoke" in args:
 		$Options/Transport.select(1)
 		update_transport(1)

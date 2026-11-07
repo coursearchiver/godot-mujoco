@@ -61,6 +61,8 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if "--g1-lan-host-smoke" in args or "--g1-lan-client-smoke" in args:
 		return
+	if args.has("--rollback-host") or args.has("--rollback-client") or args.has("--rollback-replay"):
+		return
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().set_auto_accept_quit(false)
 

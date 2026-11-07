@@ -55,3 +55,7 @@ The two-robot variant passed the dual walking and checkpoint comparison marker w
 - Forced relay passed with two distinct identities. Killing the host process promoted the client, which restored epoch 2 and advanced.
 - Live tests used two Windows processes on one machine. Cross-machine play and rejoining after promotion remain unverified.
 - An initial Windows export succeeded. The pack contained the G1 assets and excluded the local environment file and tested credential values. The final export rerun timed out during editor startup, so the final live-tested source and the earlier export have different verification coverage.
+
+## Robot starter milestone
+
+Implemented and verified the first shared-world rollback proof for planar bodies and a pushable object over same-machine ENet. The [robot starter guide](ROBOT_STARTER.md) records export tests and replay tolerances. G1 rollback, robot import, possession and EOS parity are separate acceptance gates.

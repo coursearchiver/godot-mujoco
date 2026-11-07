@@ -16,3 +16,7 @@ See [Progress](PROGRESS.md) for implementation evidence and next milestones.
 ### ADR-007 — G1 Windows transport and handoff
 
 Implemented for two peers. Reuse the OmniSync EOS lobby and peer with a single host-owned MuJoCo simulator. Send render poses independently of reliable checkpoint chunks. Wait for EOS promotion and restore physics and controller state under a new authority epoch. The bounded rewind to the most recent complete checkpoint avoids lockstep determinism requirements.
+
+## Predict the entire shared MuJoCo contact world
+
+Use one match-level MuJoCo driver with Netfox tick and rollback hooks. Predict and restore every body that can affect a contact. Per-character rollback would leave coupled contact state at different ticks. Keep remote interpolation at the presentation layer. Verify bounded replay and measure snapshot cost before moving from planar bodies to articulated robots. See [robot starter verification](ROBOT_STARTER.md).
