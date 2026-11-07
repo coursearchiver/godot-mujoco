@@ -59,3 +59,5 @@ The two-robot variant passed the dual walking and checkpoint comparison marker w
 ## Robot starter milestone
 
 Implemented and verified the first shared-world rollback proof for planar bodies and a pushable object over same-machine ENet. The [robot starter guide](ROBOT_STARTER.md) records export tests and replay tolerances. G1 rollback, robot import, possession and EOS parity are separate acceptance gates.
+
+The editor importer and offline articulated arena are implemented. Windows source tests verified G1 and rover import/reimport, separate bindings and contact between two rover copies, and replay of the G1 policy through possession handoffs. Connecting this articulated driver to the verified planar rollback transport remains a separate gate.

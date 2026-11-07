@@ -43,3 +43,7 @@ CMake 3.24+, a C++17 compiler, Git and the binding-generation Python interpreter
 Treat EOS discovery and transport, authoritative game simulation, AI intent, and provider access as separate boundaries. See [Multiplayer](MULTIPLAYER.md), [Embodied AI](EMBODIED_AI.md), and [AI providers](AI_PROVIDERS.md).
 
 Sources: [Godot GDExtension](https://docs.godotengine.org/en/stable/tutorials/scripting/gdextension/what_is_gdextension.html), [upstream integration](https://github.com/gstohl/godot-mujoco).
+
+## Imported robot starter
+
+The separate [robot starter](ROBOT_STARTER.md) uses MJCF as the physics source. An editor tool generates a reusable Godot placement scene, a definition resource and linked visuals. One match-level driver compiles the fixed roster, binds uniquely named bodies and actuators, and keeps per-actor motor state independent of the current input owner. The articulated arena currently exercises this path offline. The planar arena independently proves the Netfox transport and replay loop.

@@ -61,7 +61,7 @@ project/assembly_name="Multiplayer Template"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/omni-sync/plugin.cfg", "res://addons/netfox.extras/plugin.cfg", "res://addons/netfox.internals/plugin.cfg", "res://addons/netfox/plugin.cfg")
+enabled=PackedStringArray("res://addons/omni-sync/plugin.cfg", "res://addons/netfox.extras/plugin.cfg", "res://addons/netfox.internals/plugin.cfg", "res://addons/netfox/plugin.cfg", "res://addons/mj_robot_import/plugin.cfg")
 
 [global_group]
 

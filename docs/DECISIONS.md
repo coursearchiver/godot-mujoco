@@ -20,3 +20,7 @@ Implemented for two peers. Reuse the OmniSync EOS lobby and peer with a single h
 ## Predict the entire shared MuJoCo contact world
 
 Use one match-level MuJoCo driver with Netfox tick and rollback hooks. Predict and restore every body that can affect a contact. Per-character rollback would leave coupled contact state at different ticks. Keep remote interpolation at the presentation layer. Verify bounded replay and measure snapshot cost before moving from planar bodies to articulated robots. See [robot starter verification](ROBOT_STARTER.md).
+
+## Separate imported robot data from placement scenes
+
+The importer regenerates model bindings and preview geometry, and creates the placement scene on first import. Assign movement controllers and instance IDs in the placement scene or in its level instance. This keeps reimport from overwriting gameplay configuration. At match start, build one MuJoCo model from the fixed roster using named attachments, and switch input ownership without recreating motors or bodies.

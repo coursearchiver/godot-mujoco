@@ -42,3 +42,5 @@ godot --headless --path demo --quit-after 480 res://UnitreeG1Walk.tscn -- --g1-w
 Require the scene's PASS marker and a successful exit. A bounded engine exit can occur after a parse failure. The upstream headless test deliberately exercises invalid state input. For export, verify which preset is present first. The earlier G1 preset at `4e00f3d` had explicit XML, STL and policy filters. Current template presets differ. Test from the output directory with the shipped extension and MuJoCo DLLs.
 
 Sources: [MuJoCo computation and state](https://mujoco.readthedocs.io/en/stable/computation/index.html), [Menagerie](https://github.com/google-deepmind/mujoco_menagerie), [pinned Unitree RL Gym](https://github.com/unitreerobotics/unitree_rl_gym/tree/276801e46c5d433564f24658bac64f254b7d2d4b).
+
+The [robot starter importer](ROBOT_STARTER.md#import-and-place-a-robot) compiles the source MJCF before generating a definition and preview. The roster compiler builds a single MuJoCo model with attachment prefixes. It uses the existing Windows GDExtension and reads source assets through Godot's virtual filesystem.
