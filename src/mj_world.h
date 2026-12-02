@@ -1,5 +1,7 @@
 #ifndef GODOT_MUJOCO_MJ_WORLD_H
 #define GODOT_MUJOCO_MJ_WORLD_H
+#include <set>
+#include <cstdint>
 
 #include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/variant/array.hpp>
@@ -38,6 +40,10 @@ class MjWorld : public Node {
 	String model_path;
 	int steps_per_tick = 1;
 	bool auto_step = false;
+	bool contact_audit_enabled = false;
+	Array contact_events;
+	std::set<uint64_t> contact_event_pairs;
+	void audit_contacts();
 
 	// Builds a model+data from an in-memory MJCF buffer via MuJoCo's VFS and,
 	// on success, swaps it in (leaving any existing model intact on failure).
@@ -125,7 +131,9 @@ public:
 	Dictionary get_debug_info() const; // aggregate snapshot for logging/inspection
 
 	// Visual-debug geometry (MuJoCo world frame; feed a MjDebugDraw overlay).
-	Array get_contacts() const; // [{ pos, normal, force, distance }]
+	Array get_contacts() const; // also includes geom1/2 and body1/2
+	void set_contact_audit_enabled(bool enabled);
+	Array drain_contact_events();
 	Vector3 get_center_of_mass() const; // whole-model COM
 	Vector3 get_joint_anchor(int joint_index) const;
 	Vector3 get_joint_axis(int joint_index) const;

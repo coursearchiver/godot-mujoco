@@ -19,6 +19,8 @@ MjWorld::~MjWorld() {
 }
 
 void MjWorld::free_model() {
+	contact_events.clear();
+	contact_event_pairs.clear();
 	if (data != nullptr) {
 		mj_deleteData(data);
 		data = nullptr;
@@ -179,6 +181,8 @@ bool MjWorld::restore_state(const PackedFloat64Array &state) {
 	mj_forward(model, data);
 	// Preserve the captured solver warm start after refreshing derived data.
 	mj_setState(model, data, state.ptr(), mjSTATE_INTEGRATION);
+	contact_events.clear();
+	contact_event_pairs.clear();
 	return true;
 }
 
@@ -187,6 +191,8 @@ void MjWorld::reset() {
 		return;
 	}
 	mj_resetData(model, data);
+	contact_events.clear();
+	contact_event_pairs.clear();
 	// Recompute derived quantities so queries are valid immediately after reset.
 	mj_forward(model, data);
 }
@@ -201,6 +207,7 @@ bool MjWorld::step(int n) {
 	}
 	for (int i = 0; i < n; ++i) {
 		mj_step(model, data);
+		if (contact_audit_enabled) audit_contacts();
 	}
 	return true;
 }
@@ -573,9 +580,49 @@ Array MjWorld::get_contacts() const {
 		d["normal"] = n;
 		d["force"] = force;
 		d["distance"] = (double)c.dist;
+		d["geom1"] = c.geom[0];
+		d["geom2"] = c.geom[1];
+		d["body1"] = c.geom[0] >= 0 ? model->geom_bodyid[c.geom[0]] : -1;
+		d["body2"] = c.geom[1] >= 0 ? model->geom_bodyid[c.geom[1]] : -1;
 		out.push_back(d);
 	}
 	return out;
+}
+
+void MjWorld::set_contact_audit_enabled(bool enabled) {
+	contact_audit_enabled = enabled;
+	contact_events.clear();
+	contact_event_pairs.clear();
+}
+
+Array MjWorld::drain_contact_events() {
+	Array result = contact_events;
+	contact_events = Array();
+	contact_event_pairs.clear();
+	return result;
+}
+
+void MjWorld::audit_contacts() {
+	// A witness for every distinct body pair since the last drain, sampled at
+	// every mj_step, including contacts that disappear before the next game tick.
+	for (int i = 0; i < data->ncon; ++i) {
+		const mjContact &c = data->contact[i];
+		if (c.dist > 1e-6 || c.geom[0] < 0 || c.geom[1] < 0) continue;
+		const int a = model->geom_bodyid[c.geom[0]];
+		const int b = model->geom_bodyid[c.geom[1]];
+		const uint64_t lo = a < b ? a : b;
+		const uint64_t hi = a < b ? b : a;
+		if (!contact_event_pairs.insert((lo << 32) | hi).second) continue;
+		Dictionary event;
+		event["body1"] = a;
+		event["body2"] = b;
+		event["geom1"] = c.geom[0];
+		event["geom2"] = c.geom[1];
+		event["distance"] = (double)c.dist;
+		event["time"] = (double)data->time;
+		event["pos"] = Vector3((float)c.pos[0], (float)c.pos[1], (float)c.pos[2]);
+		contact_events.push_back(event);
+	}
 }
 
 Vector3 MjWorld::get_center_of_mass() const {
@@ -705,6 +752,8 @@ void MjWorld::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_debug_info"), &MjWorld::get_debug_info);
 
 	ClassDB::bind_method(D_METHOD("get_contacts"), &MjWorld::get_contacts);
+	ClassDB::bind_method(D_METHOD("set_contact_audit_enabled", "enabled"), &MjWorld::set_contact_audit_enabled);
+	ClassDB::bind_method(D_METHOD("drain_contact_events"), &MjWorld::drain_contact_events);
 	ClassDB::bind_method(D_METHOD("get_center_of_mass"), &MjWorld::get_center_of_mass);
 	ClassDB::bind_method(D_METHOD("get_joint_anchor", "joint_index"), &MjWorld::get_joint_anchor);
 	ClassDB::bind_method(D_METHOD("get_joint_axis", "joint_index"), &MjWorld::get_joint_axis);

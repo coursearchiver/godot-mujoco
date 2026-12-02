@@ -61,3 +61,8 @@ The two-robot variant passed the dual walking and checkpoint comparison marker w
 Implemented and verified the first shared-world rollback proof for planar bodies and a pushable object over same-machine ENet. The [robot starter guide](ROBOT_STARTER.md) records export tests and replay tolerances. G1 rollback, robot import, possession and EOS parity are separate acceptance gates.
 
 The editor importer and offline articulated arena are implemented. Windows source tests verified G1 and rover import/reimport, separate bindings and contact between two rover copies, and replay of the G1 policy through possession handoffs. Connecting this articulated driver to the verified planar rollback transport remains a separate gate.
+
+
+## 2026-12-02 contact audit for protected evacuation
+
+Implemented backwards-compatible contact participant IDs and opt-in per-substep body-pair witness retention. Debug and release extensions compiled with VS18/MSVC14.51 against the existing prebuilt MuJoCo3.12.0. Nested netfox source test passed transient contacts, classification, drain/reset timeline handling and exact restored continuation (0.0 max state error). This instrumentation does not establish successful team protection, map portability or multiplayer replay of tactical state. See MUJOCO.md and the nested project's VIP evacuation documentation for separate scenario results.
