@@ -1,6 +1,10 @@
 #ifndef GODOT_MUJOCO_MJ_WORLD_H
 #define GODOT_MUJOCO_MJ_WORLD_H
 #include <set>
+#include <memory>
+#include "mj_sonic_tracker.h"
+#include <godot_cpp/variant/packed_float32_array.hpp>
+#include <godot_cpp/variant/packed_string_array.hpp>
 #include <cstdint>
 
 #include <godot_cpp/classes/node.hpp>
@@ -36,6 +40,7 @@ class MjWorld : public Node {
 	mjModel_ *model = nullptr;
 	mjData_ *data = nullptr;
 	String last_error;
+	std::unique_ptr<MjSonicTracker> motion_tracker;
 
 	String model_path;
 	int steps_per_tick = 1;
@@ -60,6 +65,9 @@ public:
 	MjWorld();
 	~MjWorld();
 
+	bool configure_motion_tracker(const String &policy, const String &config, const PackedStringArray &prefixes);
+	bool submit_motion_reference(int actor, const PackedFloat32Array &roots, const PackedFloat32Array &rotations);
+	void set_motion_defeated(int actor, bool defeated);
 	// Lifecycle.
 	bool load_model(const String &xml_path);
 	bool load_model_from_string(const String &xml_text, const String &virtual_name = String());

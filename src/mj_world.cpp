@@ -19,6 +19,7 @@ MjWorld::~MjWorld() {
 }
 
 void MjWorld::free_model() {
+	motion_tracker.reset();
 	contact_events.clear();
 	contact_event_pairs.clear();
 	if (data != nullptr) {
@@ -158,6 +159,7 @@ bool MjWorld::is_ready() const {
 
 PackedFloat64Array MjWorld::capture_state() const {
 	PackedFloat64Array state;
+	if (motion_tracker) { UtilityFunctions::push_error("Motion tracker checkpoints require controller history support"); return state; }
 	if (is_ready()) {
 		state.resize(mj_stateSize(model, mjSTATE_INTEGRATION));
 		mj_getState(model, data, state.ptrw(), mjSTATE_INTEGRATION);
@@ -166,7 +168,7 @@ PackedFloat64Array MjWorld::capture_state() const {
 }
 
 bool MjWorld::restore_state(const PackedFloat64Array &state) {
-	if (!is_ready() || state.size() != mj_stateSize(model, mjSTATE_INTEGRATION)) {
+	if (motion_tracker || !is_ready() || state.size() != mj_stateSize(model, mjSTATE_INTEGRATION)) {
 		return false;
 	}
 	for (int64_t i = 0; i < state.size(); ++i) {
@@ -206,6 +208,7 @@ bool MjWorld::step(int n) {
 		return true; // no-op for zero/negative counts
 	}
 	for (int i = 0; i < n; ++i) {
+		if (motion_tracker) { std::string failure; if (!motion_tracker->step(failure)) { last_error=String::utf8(failure.c_str()); return false; } }
 		mj_step(model, data);
 		if (contact_audit_enabled) audit_contacts();
 	}
@@ -695,6 +698,9 @@ void MjWorld::_physics_process(double delta) {
 }
 
 void MjWorld::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("configure_motion_tracker", "policy", "config", "prefixes"), &MjWorld::configure_motion_tracker);
+	ClassDB::bind_method(D_METHOD("submit_motion_reference", "actor", "roots", "rotations"), &MjWorld::submit_motion_reference);
+	ClassDB::bind_method(D_METHOD("set_motion_defeated", "actor", "defeated"), &MjWorld::set_motion_defeated);
 	ClassDB::bind_method(D_METHOD("capture_state"), &MjWorld::capture_state);
 	ClassDB::bind_method(D_METHOD("restore_state", "state"), &MjWorld::restore_state);
 	ClassDB::bind_method(D_METHOD("load_model", "xml_path"), &MjWorld::load_model);
@@ -769,3 +775,16 @@ void MjWorld::_bind_methods() {
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "steps_per_tick"), "set_steps_per_tick", "get_steps_per_tick");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "auto_step"), "set_auto_step", "get_auto_step");
 }
+
+bool MjWorld::configure_motion_tracker(const String &policy,const String &config,const PackedStringArray &prefixes) {
+ if(!is_ready())return false;
+ std::vector<std::string> ids;for(int64_t i=0;i<prefixes.size();++i)ids.emplace_back(prefixes[i].utf8().get_data());
+ std::string failure;auto tracker=MjSonicTracker::create(model,data,policy.utf8().get_data(),config.utf8().get_data(),ids,failure);
+ if(!tracker){last_error=String::utf8(failure.c_str());return false;}motion_tracker=std::move(tracker);return true;
+}
+bool MjWorld::submit_motion_reference(int actor,const PackedFloat32Array &roots,const PackedFloat32Array &rotations) {
+ if(!motion_tracker)return false;std::string failure;
+ bool ok=motion_tracker->submit(actor,std::vector<float>(roots.ptr(),roots.ptr()+roots.size()),std::vector<float>(rotations.ptr(),rotations.ptr()+rotations.size()),failure);
+ if(!ok)last_error=String::utf8(failure.c_str());return ok;
+}
+void MjWorld::set_motion_defeated(int actor,bool defeated){if(motion_tracker)motion_tracker->defeat(actor,defeated);}

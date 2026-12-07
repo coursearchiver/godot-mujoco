@@ -1,5 +1,11 @@
 # MuJoCo integration
 
+## Experimental shared G1 motion tracker (2026-12-07)
+
+`src/mj_sonic_tracker.*` optionally connects independent SONIC whole-body controller histories to actors in one `MjWorld`. Enable with `GMJ_SONIC_SOURCE_DIR`, `GMJ_SONIC_LIBRARY` and `GMJ_VARIANT_SUFFIX=_ardy`; normal builds retain the stub. Apply all actuator commands before the world's single `mj_step`. The Netfox experimental ARDY scenes use 200 Hz integration and 50 Hz controller observations. Namespaced SONIC/ GGML inference DLLs avoid GladeCore collisions.
+
+APIs: `configure_motion_tracker(policy, config, prefixes)`, `submit_motion_reference(actor, roots, rotations)`, `set_motion_defeated(actor, defeated)`. References use the pinned G1 34-joint quaternion contract. Active tracker histories are not serialized: capture/restore rejects active tracking, so this path is not rollback-ready. Seven-actor short headless and rendered tests advanced physical state, but rendered throughput missed the 24 Hz target. Combat contact, targeting and sustained stability remain unqualified. See `netfox/docs/ARDY_COMBAT.md` in the separate application repository for measurements and remaining work.
+
 ## Implemented
 
 `src/register_types.cpp` registers `MjWorld`. Each instance owns an `mjModel` and `mjData`. Keep model loading, stepping and reads for each instance on a single owner thread. `load_model()` reads files through Godot and builds a MuJoCo VFS using files relative to the model directory. Static Godot directory queries avoid wrapping the problematic platform DirAccess instance. Successful compilation replaces the prior model. Failed compilation preserves it. Scope each MJCF and its asset tree to a dedicated folder. Add raw model dependencies to the export preset and test the packed build.

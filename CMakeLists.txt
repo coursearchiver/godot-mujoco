@@ -178,7 +178,8 @@ FetchContent_MakeAvailable(godot-cpp)
 # ---------------------------------------------------------------------------
 add_library(godot_mujoco SHARED
     src/register_types.cpp
-    src/mj_world.cpp)
+    src/mj_world.cpp
+    src/mj_sonic_tracker.cpp)
 
 target_link_libraries(godot_mujoco PRIVATE godot-cpp "${MUJOCO_LINK_LIB}")
 target_include_directories(godot_mujoco PRIVATE "${MUJOCO_INCLUDE_DIR}")
@@ -194,6 +195,19 @@ set_target_properties(godot_mujoco PROPERTIES
     # Stage with only the relocatable RPATH ($ORIGIN/@loader_path), never the
     # absolute build path, so the bundled runtime is fully portable.
     BUILD_WITH_INSTALL_RPATH TRUE)
+
+
+set(GMJ_SONIC_SOURCE_DIR "" CACHE PATH "Optional pinned motion-bricks.cpp source for SONIC controller")
+set(GMJ_SONIC_LIBRARY "" CACHE FILEPATH "SONIC inference import library")
+set(GMJ_VARIANT_SUFFIX "" CACHE STRING "Optional isolated native variant filename")
+if(GMJ_SONIC_SOURCE_DIR)
+    target_sources(godot_mujoco PRIVATE "${GMJ_SONIC_SOURCE_DIR}/src/error.cpp")
+    target_compile_definitions(godot_mujoco PRIVATE GMJ_WITH_SONIC MOTIONBRICKS_HAVE_MUJOCO)
+    target_include_directories(godot_mujoco PRIVATE "${GMJ_SONIC_SOURCE_DIR}/include" "${GMJ_SONIC_SOURCE_DIR}/src")
+    target_link_libraries(godot_mujoco PRIVATE "${GMJ_SONIC_LIBRARY}")
+    set_property(TARGET godot_mujoco PROPERTY CXX_STANDARD 23)
+endif()
+set_property(TARGET godot_mujoco PROPERTY OUTPUT_NAME "godot_mujoco${GODOTCPP_SUFFIX}${GMJ_VARIANT_SUFFIX}")
 
 # Resolve the bundled MuJoCo runtime next to the extension so no LD_LIBRARY_PATH
 # / DYLD_LIBRARY_PATH / PATH tweaks are ever required.
@@ -277,3 +291,4 @@ else()
             COMMENT "Bundling MuJoCo runtime: ${_rt}")
     endforeach()
 endif()
+
