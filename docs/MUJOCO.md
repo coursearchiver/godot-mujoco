@@ -2,6 +2,8 @@
 
 ## Experimental shared G1 motion tracker (2026-12-07)
 
+Follow-up: `_ardy_balanced` batches the original SONIC MLP across active actors (four CPU threads), checks optional scalar observation/action parity with `ARDY_TRACKER_PARITY=1`, and initializes each actor once in its first valid reference pose at time zero, matching Motion Bricks `mb_physics_start`. It does not assign poses on subsequent reference submissions. Short moving runs can still fall; this is not a qualified combat/balance controller integration. The Netfox application now propagates failed native stepping rather than silently advancing its tick after an error.
+
 `src/mj_sonic_tracker.*` optionally connects independent SONIC whole-body controller histories to actors in one `MjWorld`. Enable with `GMJ_SONIC_SOURCE_DIR`, `GMJ_SONIC_LIBRARY` and `GMJ_VARIANT_SUFFIX=_ardy`; normal builds retain the stub. Apply all actuator commands before the world's single `mj_step`. The Netfox experimental ARDY scenes use 200 Hz integration and 50 Hz controller observations. Namespaced SONIC/ GGML inference DLLs avoid GladeCore collisions.
 
 APIs: `configure_motion_tracker(policy, config, prefixes)`, `submit_motion_reference(actor, roots, rotations)`, `set_motion_defeated(actor, defeated)`. References use the pinned G1 34-joint quaternion contract. Active tracker histories are not serialized: capture/restore rejects active tracking, so this path is not rollback-ready. Seven-actor short headless and rendered tests advanced physical state, but rendered throughput missed the 24 Hz target. Combat contact, targeting and sustained stability remain unqualified. See `netfox/docs/ARDY_COMBAT.md` in the separate application repository for measurements and remaining work.
